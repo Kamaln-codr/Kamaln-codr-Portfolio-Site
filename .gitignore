@@ -1,0 +1,16 @@
+# Local backup of the old site — don't publish this
+_backup-old-site/
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor folders
+.vscode/
+.idea/
+
+# Logs and local env files
+*.log
+.env
+.env.*

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projects — Kamalnayan Thakur</title>
+    <meta name="description" content="The build log of Kamalnayan Thakur — Python tools, CLI apps, data experiments and things in the workshop.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="navbar" id="navbar">
+        <div class="nav-wrap">
+            <a class="brand" href="index.html" aria-label="Kamalnayan Thakur — home">
+                <span class="avatar-box"><canvas class="avatar-canvas" width="28" height="28" aria-hidden="true"></canvas></span>
+                <span class="brand-text">
+                    <span class="brand-top">KAMALNAYAN</span>
+                    <span class="brand-bottom">THAKUR</span>
+                </span>
+            </a>
+
+            <nav class="nav-links" id="navLinks" aria-label="Primary">
+                <a class="nav-link" href="index.html#home">Home</a>
+                <a class="nav-link" href="index.html#about">About</a>
+                <a class="nav-link" href="index.html#contact">Contact</a>
+                <a class="nav-link" href="index.html#skills">Skills</a>
+                <a class="nav-link active" href="projects.html">Projects</a>
+                <a class="nav-link nav-link-github" href="https://github.com/Kamaln-codr" target="_blank" rel="noopener">GitHub ↗</a>
+            </nav>
+
+            <a class="nav-github" href="https://github.com/Kamaln-codr" target="_blank" rel="noopener">GitHub ↗</a>
+
+            <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="page-hero">
+            <span class="spark spark-1" aria-hidden="true"></span>
+            <span class="spark spark-2" aria-hidden="true"></span>
+            <div class="wrap">
+                <span class="kicker">/ PROJECTS · THE BUILD LOG</span>
+                <h1 class="page-title">THINGS I'VE<br><span class="hl-pink">BUILT.</span></h1>
+                                <div class="page-meta">
+                    <span>04 PROJECT TABS</span>
+                    <span>03 PUBLIC REPOS</span>
+                    <span>while True: love("python")</span>
+                </div>
+                <div class="cat cat-page" data-sprite="cat3" aria-hidden="true"></div>
+            </div>
+        </section>
+
+        <section class="projects-page">
+            <div class="wrap">
+                <div class="project-tabs">
+                    <!-- Lifesense -->
+                    <article class="project-tab reveal" style="--tab-color: var(--blue); --tab-fg: var(--cream); --art-bg: var(--blue);">
+                        <div class="pt-top">
+                            <div class="pt-art">
+                                <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                                    <g fill="#ff4fb0">
+                                        <rect x="4" y="3" width="2" height="1"/><rect x="10" y="3" width="2" height="1"/>
+                                        <rect x="3" y="4" width="3" height="1"/><rect x="10" y="4" width="3" height="1"/>
+                                        <rect x="2" y="5" width="12" height="3"/><rect x="3" y="8" width="10" height="2"/>
+                                        <rect x="4" y="10" width="8" height="1"/><rect x="5" y="11" width="6" height="1"/>
+                                        <rect x="6" y="12" width="4" height="1"/><rect x="7" y="13" width="2" height="1"/>
+                                    </g>
+                                    <rect x="4" y="5" width="2" height="1" fill="#ffd0ea"/>
+                                </svg>
+                            </div>
+                            <div class="pt-info">
+                                <span class="pt-tag">FEATURED · IN DEVELOPMENT</span>
+                                <h2>LIFESENSE</h2>
+                                <p>Daily productivity tracker &amp; analysis.</p>
+                                <div class="pt-tech"><span>Python</span><span>Pandas</span><span>Matplotlib</span></div>
+                            </div>
+                        </div>
+                        <span class="pt-btn pt-btn-disabled" aria-disabled="true">IN DEVELOPMENT</span>
+                    </article>
+
+                    <!-- Library -->
+                    <article class="project-tab reveal" style="--tab-color: var(--mint); --tab-fg: var(--ink); --art-bg: var(--mint);">
+                        <div class="pt-top">
+                            <div class="pt-art">
+                                <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                                    <rect x="3" y="3" width="10" height="2" fill="#4338e0"/>
+                                    <rect x="2" y="6" width="12" height="2" fill="#ff4fb0"/>
+                                    <rect x="4" y="9" width="8" height="2" fill="#ffd23f"/>
+                                    <rect x="5" y="12" width="6" height="1" fill="#16150f"/>
+                                </svg>
+                            </div>
+                            <div class="pt-info">
+                                <span class="pt-tag">PYTHON · OOP</span>
+                                <h2>LIBRARY SYS</h2>
+                                <p>Console library with CSV storage.</p>
+                                <div class="pt-tech"><span>Python</span><span>OOP</span><span>CSV</span></div>
+                            </div>
+                        </div>
+                        <a class="pt-btn" href="https://github.com/Kamaln-codr/Library-management" target="_blank" rel="noopener">OPEN REPO ↗</a>
+                    </article>
+
+                    <!-- Task CLI -->
+                    <article class="project-tab reveal" style="--tab-color: var(--ink); --tab-fg: var(--cream); --art-bg: var(--ink);">
+                        <div class="pt-top">
+                            <div class="pt-art">
+                                <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                                    <rect x="2" y="3" width="12" height="1" fill="#f4f0e6"/>
+                                    <rect x="2" y="12" width="12" height="1" fill="#f4f0e6"/>
+                                    <rect x="2" y="3" width="1" height="10" fill="#f4f0e6"/>
+                                    <rect x="13" y="3" width="1" height="10" fill="#f4f0e6"/>
+                                    <rect x="3" y="3" width="10" height="2" fill="#4338e0"/>
+                                    <rect x="4" y="6" width="1" height="1" fill="#7fd6a8"/><rect x="5" y="7" width="1" height="1" fill="#7fd6a8"/><rect x="4" y="8" width="1" height="1" fill="#7fd6a8"/>
+                                    <rect x="7" y="9" width="3" height="1" fill="#7fd6a8"/>
+                                    <rect x="11" y="6" width="1" height="3" fill="#ff4fb0"/>
+                                </svg>
+                            </div>
+                            <div class="pt-info">
+                                <span class="pt-tag">PYTHON · CLI</span>
+                                <h2>TASK CLI</h2>
+                                <p>Terminal task manager that stays out of the way.</p>
+                                <div class="pt-tech"><span>Python</span><span>CLI</span><span>Productivity</span></div>
+                            </div>
+                        </div>
+                        <a class="pt-btn" href="https://github.com/Kamaln-codr/CLI-Based-Task-Managing-System" target="_blank" rel="noopener">OPEN REPO ↗</a>
+                    </article>
+
+                    <!-- Expense -->
+                    <article class="project-tab reveal" style="--tab-color: var(--yellow); --tab-fg: var(--ink); --art-bg: var(--yellow);">
+                        <div class="pt-top">
+                            <div class="pt-art">
+                                <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                                    <rect x="3" y="9" width="2" height="4" fill="#16150f"/>
+                                    <rect x="7" y="6" width="2" height="7" fill="#16150f"/>
+                                    <rect x="11" y="4" width="2" height="9" fill="#16150f"/>
+                                    <rect x="12" y="2" width="2" height="2" fill="#ff4fb0"/>
+                                </svg>
+                            </div>
+                            <div class="pt-info">
+                                <span class="pt-tag">PYTHON · FINANCE</span>
+                                <h2>EXPENSE</h2>
+                                <p>Track spending from the terminal.</p>
+                                <div class="pt-tech"><span>Python</span><span>Finance</span><span>CSV</span></div>
+                            </div>
+                        </div>
+                        <a class="pt-btn" href="https://github.com/Kamaln-codr/Expense-tracker-python" target="_blank" rel="noopener">OPEN REPO ↗</a>
+                    </article>
+                </div>
+
+                <div class="projects-foot reveal">
+                    <p>Lifesense is still private / in the workshop. The other three are live on GitHub.</p>
+                    <a class="btn btn-blue" href="https://github.com/Kamaln-codr?tab=repositories" target="_blank" rel="noopener">All repos on GitHub ↗</a>
+                </div>
+
+                <div class="back-home reveal">
+                    <a class="link-arrow" href="index.html">← Back to the homepage</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap footer-grid">
+            <div class="footer-brand">
+                <span class="avatar-box"><canvas class="avatar-canvas" width="28" height="28" aria-hidden="true"></canvas></span>
+                <span>KAMALNAYAN<br><em>THAKUR</em></span>
+            </div>
+            <nav class="footer-links" aria-label="Footer">
+                <a href="index.html#home">Home</a>
+                <a href="index.html#about">About</a>
+                <a href="index.html#skills">Skills</a>
+                <a href="projects.html">Projects</a>
+                <a href="index.html#contact">Contact</a>
+            </nav>
+            <div class="footer-meta">
+                <span>© 2026 KAMALNAYAN THAKUR</span>
+                <span>BUILT WITH PIXELS &amp; PYTHON</span>
+                <a href="index.html">BACK HOME ↑</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
