@@ -3,6 +3,7 @@ document.documentElement.classList.add('js');
 
 document.addEventListener('DOMContentLoaded', () => {
     initAvatar();
+    initContributions();
     initSprites();
     initMenu();
     initNavbar();
@@ -45,6 +46,89 @@ function initAvatar() {
         });
     };
     img.src = src;
+}
+
+/* ---------- GitHub contribution snapshot ---------- */
+/* Last 12 months, captured 2026-12-06. Update the counts to refresh the graph. */
+const GITHUB_ACTIVITY = {
+    start: '2025-12-07',
+    end: '2026-12-06',
+    total: 33,
+    activeDays: 12,
+    days: {
+        '2025-12-29': [1, 1],
+        '2026-01-06': [1, 1],
+        '2026-01-09': [1, 1],
+        '2026-06-17': [2, 2],
+        '2026-07-10': [5, 4],
+        '2026-08-18': [4, 3],
+        '2026-09-06': [1, 1],
+        '2026-10-15': [1, 1],
+        '2026-11-27': [3, 2],
+        '2026-11-29': [4, 3],
+        '2026-12-05': [4, 3],
+        '2026-12-06': [6, 4]
+    }
+};
+
+function initContributions() {
+    const chart = document.getElementById('ghChart');
+    if (!chart) return;
+
+    const totalEl = document.getElementById('ghTotal');
+    const activeEl = document.getElementById('ghActiveDays');
+    if (totalEl) totalEl.textContent = String(GITHUB_ACTIVITY.total);
+    if (activeEl) activeEl.textContent = String(GITHUB_ACTIVITY.activeDays);
+    chart.setAttribute('aria-label',
+        'GitHub contribution activity for the last 12 months: ' +
+        GITHUB_ACTIVITY.total + ' contributions across ' +
+        GITHUB_ACTIVITY.activeDays + ' active days.');
+
+    chart.textContent = '';
+    const dayMs = 86400000;
+    const start = new Date(GITHUB_ACTIVITY.start + 'T00:00:00Z');
+    const end = new Date(GITHUB_ACTIVITY.end + 'T00:00:00Z');
+    const totalDays = Math.round((end - start) / dayMs) + 1;
+    const half = 27 * 7;
+    const iso = date => date.toISOString().slice(0, 10);
+    const fmtDate = date => date.toLocaleDateString('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'
+    });
+    const fmtMonth = date => date.toLocaleDateString('en-US', {
+        month: 'short', year: 'numeric', timeZone: 'UTC'
+    }).toUpperCase();
+
+    let weeks = null;
+    for (let i = 0; i < totalDays; i++) {
+        if (i === 0 || i === half) {
+            const strip = document.createElement('div');
+            strip.className = 'gh-strip';
+            strip.setAttribute('aria-hidden', 'true');
+
+            const label = document.createElement('div');
+            label.className = 'gh-strip-label';
+            const stripStart = new Date(start.getTime() + i * dayMs);
+            const stripEnd = new Date(Math.min(start.getTime() + (i + half - 1) * dayMs, end.getTime()));
+            label.textContent = fmtMonth(stripStart) + ' - ' + fmtMonth(stripEnd);
+
+            weeks = document.createElement('div');
+            weeks.className = 'gh-weeks';
+            strip.append(label, weeks);
+            chart.append(strip);
+        }
+
+        const date = new Date(start.getTime() + i * dayMs);
+        const entry = GITHUB_ACTIVITY.days[iso(date)];
+        const count = entry ? entry[0] : 0;
+        const level = entry ? entry[1] : 0;
+        const cell = document.createElement('span');
+        cell.className = 'gh-cell gc-l' + level;
+        cell.setAttribute('aria-hidden', 'true');
+        cell.title = count === 0
+            ? 'No contributions on ' + fmtDate(date)
+            : count + (count === 1 ? ' contribution' : ' contributions') + ' on ' + fmtDate(date);
+        weeks.append(cell);
+    }
 }
 
 /* ---------- Hand-built pixel cats ---------- */
@@ -297,7 +381,7 @@ function initTour() {
         { sel: '.hero-name', title: 'THE HOMEPAGE', text: 'The full name in giant pixel type: KAMALNAYAN over THAKUR, with the personal line underneath: "I like to build and automate."' },
         { sel: '#tutorialBtn', title: 'THE TUTORIAL BUTTON', text: 'This button launches the guided tour currently on screen. Replayable at any time.' },
         { sel: '.nav-links a[href="#about"]', title: 'ABOUT', text: 'The About link jumps to the introduction, current focus, and social links.' },
-        { sel: '#about .section-title', title: '01 / ABOUT', text: 'A short bio, a terminal-style whoami card, and the key facts. No profile photo in sight.' },
+        { sel: '#about .section-title', title: '01 / ABOUT', text: 'A short bio, a GitHub contribution graph, and the key facts. No profile photo in sight.' },
         { sel: '.what-grid', title: '02 / WHAT I DO', text: 'Build, automate, analyze: three habits behind the work, all in Python.' },
         { sel: '.nav-links a[href="#skills"]', title: 'SKILLS', text: 'The Skills link jumps to the current toolkit.' },
         { sel: '#skills .skills-grid', title: '03 / SKILLS', text: 'Python, Pandas, NumPy, Matplotlib, and MySQL make up the current toolkit, plus a ticker for what is still loading.' },
@@ -315,7 +399,7 @@ function initTour() {
         { sel: '#tutorialBtn', title: 'THE TUTORIAL BUTTON', text: 'This button launches the guided tour currently on screen. Replayable at any time.' },
         { sel: '#burger', title: 'THE MENU BUTTON', text: 'On a phone the navigation folds into this menu button. It opens About, Skills, Contact and Projects.' },
         { sel: '#stats .stat', title: 'BY THE NUMBERS', text: 'Six tools and libraries, five public repositories, and thirty-nine GitHub commits, all kept current.' },
-        { sel: '#about .section-title', title: '01 / ABOUT', text: 'A short bio, a terminal-style whoami card, and the key facts. No profile photo in sight.' },
+        { sel: '#about .section-title', title: '01 / ABOUT', text: 'A short bio, a GitHub contribution graph, and the key facts. No profile photo in sight.' },
         { sel: '.what-grid .what-card', title: '02 / WHAT I DO', text: 'Build, automate, analyze: three habits behind the work, all in Python.' },
         { sel: '.skills-grid .skill-tile', title: '03 / SKILLS', text: 'Python, Pandas, NumPy, Matplotlib, and MySQL make up the current toolkit, plus a ticker for what is still loading.' },
         { sel: '.featured .featured-art', title: '04 / FEATURED PROJECT', text: 'Lifesense is the hero project. Three more live repositories sit underneath.' },

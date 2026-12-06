@@ -38,6 +38,7 @@
           "description": "Python developer based in India who builds practical software, automates repetitive work, and analyses data with Pandas, NumPy and Matplotlib. Currently preparing for artificial intelligence and machine learning.",
           "image": "https://avatars.githubusercontent.com/u/216373665?v=4",
           "address": { "@type": "PostalAddress", "addressCountry": "IN" },
+          "email": "mailto:kamalnthakur.tech@gmail.com",
           "nationality": { "@type": "Country", "name": "India" },
           "knowsLanguage": "en",
           "knowsAbout": ["Python", "Pandas", "NumPy", "Matplotlib", "MySQL", "mysql.connector", "Data analysis", "Automation", "Artificial intelligence", "Machine learning"],
@@ -87,19 +88,21 @@
                 <a class="nav-link nav-link-github" href="https://github.com/Kamaln-codr" target="_blank" rel="me noopener noreferrer">GitHub ↗</a>
             </nav>
 
-            <a class="nav-github" href="https://github.com/Kamaln-codr" target="_blank" rel="me noopener noreferrer">GitHub ↗</a>
+            <div class="nav-actions">
+                <a class="nav-github" href="https://github.com/Kamaln-codr" target="_blank" rel="me noopener noreferrer">GitHub ↗</a>
 
-            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false" title="Switch to dark theme">
-                <span class="theme-icon" aria-hidden="true">
-                    <svg class="icon-moon" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M9 2h4v1h-1v1h-1v1h-1v1h1v1h1v2h1v3h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4V8H3V5h1V4h1V3h1V2h3z"/></svg>
-                    <svg class="icon-sun" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M7 2h2v2H7V2zm0 10h2v2H7v-2zM2 7h2v2H2V7zm10 0h2v2h-2V7zM3 3h2v2H3V3zm8 0h2v2h-2V3zM3 11h2v2H3v-2zm8 0h2v2h-2v-2zM6 6h4v4H6V6z"/></svg>
-                </span>
-                <span class="theme-label">Dark</span>
-            </button>
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false" title="Switch to dark theme">
+                    <span class="theme-icon" aria-hidden="true">
+                        <svg class="icon-moon" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M9 2h4v1h-1v1h-1v1h-1v1h1v1h1v2h1v3h-1v1h-1v1h-1v1H8v-1H7v-1H6v-1H5v-1H4V8H3V5h1V4h1V3h1V2h3z"/></svg>
+                        <svg class="icon-sun" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="currentColor" d="M7 2h2v2H7V2zm0 10h2v2H7v-2zM2 7h2v2H2V7zm10 0h2v2h-2V7zM3 3h2v2H3V3zm8 0h2v2h-2V3zM3 11h2v2H3v-2zm8 0h2v2h-2v-2zM6 6h4v4H6V6z"/></svg>
+                    </span>
+                    <span class="theme-label">Dark</span>
+                </button>
 
-            <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
-                <span></span><span></span><span></span>
-            </button>
+                <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -166,25 +169,29 @@
 
                 <div class="about-grid">
                     <div class="terminal-wrap">
-                        <div class="terminal">
+                        <article class="terminal github-card" aria-labelledby="ghCardTitle">
                             <div class="term-bar">
                                 <span class="term-dot td-pink"></span>
                                 <span class="term-dot td-yellow"></span>
                                 <span class="term-dot td-mint"></span>
-                                <span class="term-title">kamal@portfolio: ~</span>
+                                <span class="term-title" id="ghCardTitle">github@kamaln-codr: ~/contributions</span>
                             </div>
-                            <div class="term-body">
-                                <p><span class="prompt">$</span> whoami</p>
-                                <p class="out">&gt; kamalnayan thakur</p>
-                                <p><span class="prompt">$</span> location</p>
-                                <p class="out">&gt; india</p>
-                                <p><span class="prompt">$</span> stack</p>
-                                <p class="out">&gt; python · pandas · numpy · matplotlib · mysql</p>
-                                <p><span class="prompt">$</span> focus</p>
-                                <p class="out">&gt; building useful tools + automating the boring stuff</p>
-                                <p><span class="prompt">$</span> <span class="term-cursor">█</span></p>
+                            <div class="gh-body">
+                                <div class="gh-head">
+                                    <div>
+                                        <span class="gh-kicker">GITHUB ACTIVITY</span>
+                                        <p class="gh-total"><strong id="ghTotal">33</strong><span>contributions in the last 12 months</span></p>
+                                    </div>
+                                    <a class="gh-profile" href="https://github.com/Kamaln-codr" target="_blank" rel="me noopener noreferrer">PROFILE ↗</a>
+                                </div>
+                                <div class="gh-chart" id="ghChart" role="img" aria-label="GitHub contribution activity for the last 12 months: 33 contributions across 12 active days."></div>
+                                <noscript><p class="gh-fallback"><a href="https://github.com/Kamaln-codr" target="_blank" rel="me noopener noreferrer">View contributions on GitHub ↗</a></p></noscript>
+                                <div class="gh-foot">
+                                    <span class="gh-meta"><strong id="ghActiveDays">12</strong> active days</span>
+                                    <span class="gh-legend" aria-hidden="true">LESS <i class="gh-swatch gc-l0"></i><i class="gh-swatch gc-l1"></i><i class="gh-swatch gc-l2"></i><i class="gh-swatch gc-l3"></i><i class="gh-swatch gc-l4"></i> MORE</span>
+                                </div>
                             </div>
-                        </div>
+                        </article>
                         <div class="cat cat-term" data-sprite="cat3" role="button" tabindex="0" aria-label="Pet the pixel cat"></div>
                     </div>
 
@@ -352,6 +359,7 @@
                     <div class="contact-actions">
                         <a class="btn btn-cream btn-big" href="https://github.com/Kamaln-codr" target="_blank" rel="me noopener noreferrer">GitHub ↗</a>
                         <a class="btn btn-pink btn-big" href="https://www.linkedin.com/in/kamalnayan-thakur" target="_blank" rel="me noopener noreferrer">LinkedIn ↗</a>
+                        <a class="btn btn-blue btn-big" href="mailto:kamalnthakur.tech@gmail.com">Email ↗</a>
                     </div>
                 </div>
                 <div class="cat cat-contact" data-sprite="cat1" role="button" tabindex="0" aria-label="Pet the pixel cat"></div>
