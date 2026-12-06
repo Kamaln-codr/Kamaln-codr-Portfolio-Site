@@ -30,11 +30,14 @@ function initAvatar() {
         });
     };
     img.onerror = () => {
+        const css = getComputedStyle(document.documentElement);
+        const badgeBg = css.getPropertyValue('--solid-ink').trim() || '#22031f';
+        const badgeFg = css.getPropertyValue('--pink').trim() || '#fffc31';
         canvases.forEach(c => {
             const ctx = c.getContext('2d');
-            ctx.fillStyle = '#22031f';
+            ctx.fillStyle = badgeBg;
             ctx.fillRect(0, 0, c.width, c.height);
-            ctx.fillStyle = '#fffc31';
+            ctx.fillStyle = badgeFg;
             ctx.font = 'bold ' + Math.floor(c.width * 0.62) + 'px monospace';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
