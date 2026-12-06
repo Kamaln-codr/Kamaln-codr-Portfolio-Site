@@ -210,18 +210,18 @@ function initTour() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const steps = [
-        { sel: '.brand', title: 'THE PIXEL PORTRAIT', text: 'This little pixel badge is your GitHub avatar, downscaled. No logo needed.' },
-        { sel: '.hero-name', title: 'THE HOMEPAGE', text: 'Your name in giant pixel type, with your own line underneath: “I like to build and automate.”' },
-        { sel: '#tutorialBtn', title: 'THE TUTORIAL BUTTON', text: 'This button starts the tour you are watching right now. Replay it any time.' },
-        { sel: '.nav-links a[href="#about"]', title: 'ABOUT', text: 'The About link jumps down to your intro, focus and social links.' },
-        { sel: '#about .section-title', title: '01 / ABOUT', text: 'Your bio, a terminal-style whoami card, and the key facts — no profile photo needed.' },
-        { sel: '.what-grid', title: '02 / WHAT I DO', text: 'Build, automate, analyze — the three things you actually enjoy doing with Python.' },
-        { sel: '.nav-links a[href="#skills"]', title: 'SKILLS', text: 'The Skills link jumps to everything currently in your toolkit.' },
-        { sel: '#skills .skills-grid', title: '03 / SKILLS', text: 'Python, Pandas, NumPy, Matplotlib and MySQL — plus a ticker for what is still loading.' },
+        { sel: '.brand', title: 'THE PIXEL PORTRAIT', text: 'A pixel portrait built from the GitHub avatar, downscaled to 16-bit. No logo, no monogram.' },
+        { sel: '.hero-name', title: 'THE HOMEPAGE', text: 'The full name in giant pixel type — KAMALNAYAN over THAKUR — with the personal line underneath: “I like to build and automate.”' },
+        { sel: '#tutorialBtn', title: 'THE TUTORIAL BUTTON', text: 'This button launches the guided tour currently on screen. Replayable at any time.' },
+        { sel: '.nav-links a[href="#about"]', title: 'ABOUT', text: 'The About link jumps to the introduction, current focus, and social links.' },
+        { sel: '#about .section-title', title: '01 / ABOUT', text: 'A short bio, a terminal-style whoami card, and the key facts. No profile photo in sight.' },
+        { sel: '.what-grid', title: '02 / WHAT I DO', text: 'Build, automate, analyze — three habits behind the work, all in Python.' },
+        { sel: '.nav-links a[href="#skills"]', title: 'SKILLS', text: 'The Skills link jumps to the current toolkit.' },
+        { sel: '#skills .skills-grid', title: '03 / SKILLS', text: 'Python, Pandas, NumPy, Matplotlib, and MySQL make up the current toolkit, plus a ticker for what is still loading.' },
         { sel: '.nav-links a[href="projects.html"]', title: 'PROJECTS PAGE', text: 'This link opens the dedicated build log: four 4:3 project tabs, each with a repo button.' },
-        { sel: '.featured', title: '04 / FEATURED PROJECT', text: 'Lifesense is the hero project. The other live repos are one click away underneath.' },
-        { sel: '.nav-links a[href="#contact"]', title: 'CONTACT', text: 'Contact jumps to your GitHub and LinkedIn — no forms, no inbox.' },
-        { sel: '.contact-actions', title: 'THE END', text: 'That is the whole site. Pick a button, open a repo, or hit Tutorial again.' }
+        { sel: '.featured', title: '04 / FEATURED PROJECT', text: 'Lifesense is the hero project. Three more live repositories sit underneath.' },
+        { sel: '.nav-links a[href="#contact"]', title: 'CONTACT', text: 'Contact jumps to GitHub and LinkedIn. No forms, no inbox.' },
+        { sel: '.contact-actions', title: 'THE END', text: 'The tour ends here. Buttons open a repository, and Tutorial can be replayed at any time.' }
     ];
 
     const tour = { active: false, token: 0, x: 0, y: 0, resolver: null, focused: null };
@@ -404,7 +404,7 @@ function initTour() {
         bubble.style.opacity = '0';
         document.body.classList.remove('tour-on');
         btn.setAttribute('aria-pressed', 'false');
-        showToast(completed ? 'Tour complete — you know the place now. ✦' : 'Tour closed. Explore freely.');
+        showToast(completed ? 'Tour complete. ✦' : 'Tour closed.');
     }
 
     let relayoutRaf = 0;
