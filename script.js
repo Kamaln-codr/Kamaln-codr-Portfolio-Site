@@ -1,4 +1,4 @@
-/* Pixel portfolio — shared behaviour */
+/* Pixel portfolio - shared behaviour */
 document.documentElement.classList.add('js');
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -11,12 +11,14 @@ document.addEventListener('DOMContentLoaded', () => {
     initTour();
 });
 
-/* ---------- GitHub avatar, downscaled into a pixel badge ---------- */
+/* ---------- Local avatar, downscaled into a pixel badge ---------- */
+/* Replace avatar.png with a new square image to update the portrait. */
 function initAvatar() {
     const canvases = document.querySelectorAll('.avatar-canvas');
     if (!canvases.length) return;
-    const src = 'https://avatars.githubusercontent.com/u/216373665?v=4';
+    const src = 'avatar.png';
     const img = new Image();
+    img.decoding = 'async';
     img.onload = () => {
         canvases.forEach(c => {
             const ctx = c.getContext('2d');
@@ -28,9 +30,9 @@ function initAvatar() {
     img.onerror = () => {
         canvases.forEach(c => {
             const ctx = c.getContext('2d');
-            ctx.fillStyle = '#4338e0';
+            ctx.fillStyle = '#22031f';
             ctx.fillRect(0, 0, c.width, c.height);
-            ctx.fillStyle = '#f4f0e6';
+            ctx.fillStyle = '#fffc31';
             ctx.font = 'bold ' + Math.floor(c.width * 0.62) + 'px monospace';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -61,9 +63,9 @@ const CAT_ART = [
 ];
 
 const CATS = {
-    cat1: { B: '#ffa53d', O: '#16150f', K: '#16150f', P: '#ff4fb0', W: '#ffe7c2' },
-    cat2: { B: '#ff74c8', O: '#16150f', K: '#16150f', P: '#4338e0', W: '#ffe3f4' },
-    cat3: { B: '#5ec8f2', O: '#16150f', K: '#16150f', P: '#ff4fb0', W: '#dff6ff' }
+    cat1: { B: '#fffc31', O: '#22031f', K: '#22031f', P: '#ff1d15', W: '#f7edf0' },
+    cat2: { B: '#3ec300', O: '#22031f', K: '#22031f', P: '#fffc31', W: '#f7edf0' },
+    cat3: { B: '#ff1d15', O: '#22031f', K: '#22031f', P: '#fffc31', W: '#f7edf0' }
 };
 
 function initSprites() {
@@ -81,7 +83,7 @@ function initSprites() {
                 r.setAttribute('y', y);
                 r.setAttribute('width', '1');
                 r.setAttribute('height', '1');
-                r.setAttribute('fill', palette[ch] || '#16150f');
+                r.setAttribute('fill', palette[ch] || '#22031f');
                 svg.appendChild(r);
             });
         });
@@ -209,13 +211,13 @@ function initTour() {
     const DURATION = 3000;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const steps = [
+    const desktopSteps = [
         { sel: '.brand', title: 'THE PIXEL PORTRAIT', text: 'A pixel portrait built from the GitHub avatar, downscaled to 16-bit. No logo, no monogram.' },
-        { sel: '.hero-name', title: 'THE HOMEPAGE', text: 'The full name in giant pixel type — KAMALNAYAN over THAKUR — with the personal line underneath: “I like to build and automate.”' },
+        { sel: '.hero-name', title: 'THE HOMEPAGE', text: 'The full name in giant pixel type: KAMALNAYAN over THAKUR, with the personal line underneath: "I like to build and automate."' },
         { sel: '#tutorialBtn', title: 'THE TUTORIAL BUTTON', text: 'This button launches the guided tour currently on screen. Replayable at any time.' },
         { sel: '.nav-links a[href="#about"]', title: 'ABOUT', text: 'The About link jumps to the introduction, current focus, and social links.' },
         { sel: '#about .section-title', title: '01 / ABOUT', text: 'A short bio, a terminal-style whoami card, and the key facts. No profile photo in sight.' },
-        { sel: '.what-grid', title: '02 / WHAT I DO', text: 'Build, automate, analyze — three habits behind the work, all in Python.' },
+        { sel: '.what-grid', title: '02 / WHAT I DO', text: 'Build, automate, analyze: three habits behind the work, all in Python.' },
         { sel: '.nav-links a[href="#skills"]', title: 'SKILLS', text: 'The Skills link jumps to the current toolkit.' },
         { sel: '#skills .skills-grid', title: '03 / SKILLS', text: 'Python, Pandas, NumPy, Matplotlib, and MySQL make up the current toolkit, plus a ticker for what is still loading.' },
         { sel: '.nav-links a[href="projects.html"]', title: 'PROJECTS PAGE', text: 'This link opens the dedicated build log: four 4:3 project tabs, each with a repo button.' },
@@ -223,6 +225,25 @@ function initTour() {
         { sel: '.nav-links a[href="#contact"]', title: 'CONTACT', text: 'Contact jumps to GitHub and LinkedIn. No forms, no inbox.' },
         { sel: '.contact-actions', title: 'THE END', text: 'The tour ends here. Buttons open a repository, and Tutorial can be replayed at any time.' }
     ];
+
+    // Phones fold the nav into a menu button, so the tour points at the
+    // controls that are actually on screen instead of hidden nav links.
+    const mobileSteps = [
+        { sel: '.brand', title: 'THE PIXEL PORTRAIT', text: 'A pixel portrait built from the GitHub avatar, downscaled to 16-bit. No logo, no monogram.' },
+        { sel: '.hero-name', title: 'THE HOMEPAGE', text: 'The full name in giant pixel type: KAMALNAYAN over THAKUR, with the personal line underneath: "I like to build and automate."' },
+        { sel: '#tutorialBtn', title: 'THE TUTORIAL BUTTON', text: 'This button launches the guided tour currently on screen. Replayable at any time.' },
+        { sel: '#burger', title: 'THE MENU BUTTON', text: 'On a phone the navigation folds into this menu button. It opens About, Skills, Contact and Projects.' },
+        { sel: '#stats .stat', title: 'BY THE NUMBERS', text: 'Six tools and libraries, five public repositories, and thirty-nine GitHub commits, all kept current.' },
+        { sel: '#about .section-title', title: '01 / ABOUT', text: 'A short bio, a terminal-style whoami card, and the key facts. No profile photo in sight.' },
+        { sel: '.what-grid .what-card', title: '02 / WHAT I DO', text: 'Build, automate, analyze: three habits behind the work, all in Python.' },
+        { sel: '.skills-grid .skill-tile', title: '03 / SKILLS', text: 'Python, Pandas, NumPy, Matplotlib, and MySQL make up the current toolkit, plus a ticker for what is still loading.' },
+        { sel: '.featured .featured-art', title: '04 / FEATURED PROJECT', text: 'Lifesense is the hero project. Three more live repositories sit underneath.' },
+        { sel: '.mini-projects .mini', title: 'MORE PROJECTS', text: 'Three working repositories: a library system, a CLI task manager, and an expense tracker. Each card opens GitHub.' },
+        { sel: '.projects-cta .btn', title: 'THE PROJECTS PAGE', text: 'This button opens the dedicated build log: four 4:3 project tabs, each with a repo button.' },
+        { sel: '.contact-actions', title: 'THE END', text: 'The tour ends here. Buttons open GitHub and LinkedIn, and Tutorial can be replayed at any time.' }
+    ];
+
+    const steps = window.matchMedia('(max-width: 900px)').matches ? mobileSteps : desktopSteps;
 
     const tour = { active: false, token: 0, x: 0, y: 0, resolver: null, focused: null };
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -274,20 +295,48 @@ function initTour() {
 
     function scrollToTarget(el, token) {
         return new Promise(resolve => {
-            el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-            if (reduce) return resolve();
+            if (reduce) {
+                el.scrollIntoView({ behavior: 'auto', block: 'center' });
+                return resolve();
+            }
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            // Track the element itself, not the scroll offset: reveal
+            // animations keep moving the target after the page has stopped.
             const started = performance.now();
-            let last = window.scrollY;
+            let last = el.getBoundingClientRect().top;
             let still = 0;
             const tick = () => {
                 if (token !== tour.token) return resolve();
-                const y = window.scrollY;
-                if (Math.abs(y - last) < 0.5) still++; else { still = 0; last = y; }
-                if (still >= 5 || performance.now() - started > 1400) return resolve();
+                const top = el.getBoundingClientRect().top;
+                if (Math.abs(top - last) < 0.5) still++; else { still = 0; last = top; }
+                if (still >= 6) return resolve();
+                if (performance.now() - started > 2400) {
+                    // Smooth scrolling can stall on long pages. Finish instantly.
+                    el.scrollIntoView({ behavior: 'auto', block: 'center' });
+                    return resolve();
+                }
                 requestAnimationFrame(tick);
             };
             requestAnimationFrame(tick);
         });
+    }
+
+    // On short screens the bubble can be taller than the space above and
+    // below a card. Nudge the page so one side has room, keeping the target
+    // clear of the fixed header.
+    function ensureRoom(el) {
+        const margin = 14;
+        const bh = bubble.offsetHeight;
+        const need = bh + margin + 18;
+        const navH = document.querySelector('.navbar') ? document.querySelector('.navbar').offsetHeight : 0;
+        const safeTop = navH + margin;
+        const r = el.getBoundingClientRect();
+        if (innerHeight - r.bottom >= need || r.top >= need) return;
+        if (r.height + need + safeTop <= innerHeight) {
+            window.scrollBy({ top: r.bottom - (innerHeight - need), behavior: 'auto' });
+        } else if (r.height + need + margin <= innerHeight) {
+            window.scrollBy({ top: r.top - need, behavior: 'auto' });
+        }
     }
 
     function bubbleSpot(el) {
@@ -295,21 +344,23 @@ function initTour() {
         const margin = 14;
         const bw = bubble.offsetWidth;
         const bh = bubble.offsetHeight;
-        const maxLeft = Math.max(margin, innerWidth - bw - margin);
-        const maxTop = Math.max(margin, innerHeight - bh - margin);
 
-        let left = r.right + 20;
-        if (left + bw > innerWidth - margin) left = r.left - bw - 20;
+        // Prefer the side with real room, then hard clamp to the viewport.
+        // Centring on the target is a last resort because it hides the feature.
+        let left;
+        if (innerWidth - r.right >= bw + margin) left = r.right + 20;
+        else if (r.left >= bw + margin) left = r.left - bw - 20;
+        else left = innerWidth - r.right >= r.left ? innerWidth - bw - margin : margin;
 
-        let top = r.bottom + 18;
-        if (top + bh > innerHeight - margin) top = r.top - bh - 18;
+        let top;
+        if (innerHeight - r.bottom >= bh + margin) top = r.bottom + 18;
+        else if (r.top >= bh + margin) top = r.top - bh - 18;
+        else top = innerHeight - r.bottom >= r.top ? innerHeight - bh - margin : margin;
 
-        // If neither side fits (or the target is an edge case), centre on it.
-        if (left < margin || left + bw > innerWidth - margin) left = r.left + r.width / 2 - bw / 2;
-        if (top < margin || top + bh > innerHeight - margin) top = r.top + r.height / 2 - bh / 2;
-
-        // Final hard clamp: never leave the viewport, no matter what.
-        return { left: clamp(left, margin, maxLeft), top: clamp(top, margin, maxTop) };
+        return {
+            left: clamp(left, margin, Math.max(margin, innerWidth - bw - margin)),
+            top: clamp(top, margin, Math.max(margin, innerHeight - bh - margin))
+        };
     }
 
     function layoutBubble(el) {
@@ -345,6 +396,7 @@ function initTour() {
         if (!inNav) {
             await scrollToTarget(el, token);
             if (token !== tour.token) return;
+            ensureRoom(el);
         }
 
         const r = el.getBoundingClientRect();

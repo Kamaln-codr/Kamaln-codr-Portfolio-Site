@@ -1,0 +1,9 @@
+# Deployment exclusions
+# The old site backup and local tooling must never be published.
+_backup-old-site/
+.git/
+.gitignore
+.vercelignore
+*.log
+.env
+.env.*

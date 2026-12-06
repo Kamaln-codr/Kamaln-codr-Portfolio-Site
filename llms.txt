@@ -1,0 +1,43 @@
+# Kamalnayan Thakur - Portfolio
+
+> Portfolio of Kamalnayan Thakur, a Python developer based in India who builds
+> practical tools, automates repetitive work, and analyses data with Pandas and
+> Matplotlib. Currently preparing for artificial intelligence and machine learning.
+
+## Person
+
+- Name: Kamalnayan Thakur
+- GitHub handle: Kamaln-codr
+- Role: Python developer
+- Location: India
+- Focus: Python, data analysis, automation, AI and machine learning
+- Quote: "I like to build and automate."
+
+## Skills
+
+- Python
+- Pandas
+- NumPy
+- Matplotlib
+- MySQL
+- mysql.connector
+
+## Projects
+
+- Lifesense - daily productivity tracker and analysis system. In development; no public repository yet.
+- Library Management System - console library manager with CSV storage.
+  https://github.com/Kamaln-codr/Library-management
+- CLI Task Manager - terminal task manager built with Python.
+  https://github.com/Kamaln-codr/CLI-Based-Task-Managing-System
+- Expense Tracker - track spending from the terminal with Python and CSV.
+  https://github.com/Kamaln-codr/Expense-tracker-python
+
+## Pages
+
+- / - homepage: introduction, skills, featured projects, contact
+- /projects.html - project build log with four project cards
+
+## Contact
+
+- GitHub: https://github.com/Kamaln-codr
+- LinkedIn: https://www.linkedin.com/in/kamalnayan-thakur
