@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initSprites();
     initMenu();
     initNavbar();
+    initFooterContact();
     initReveal();
     initCountUp();
     initTour();
@@ -24,6 +25,7 @@ function initAvatar() {
             const ctx = c.getContext('2d');
             ctx.clearRect(0, 0, c.width, c.height);
             ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(img, 0, 0, c.width, c.height);
         });
     };
@@ -88,6 +90,82 @@ function initSprites() {
             });
         });
         el.appendChild(svg);
+
+        el.addEventListener('click', () => petCat(el));
+        el.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                petCat(el);
+            }
+        });
+    });
+
+    addEventListener('scroll', () => {
+        if (catBubble) catBubble.classList.remove('show');
+    }, { passive: true });
+}
+
+/* ---------- Petting a cat ---------- */
+let catBubble = null;
+let catBubbleTimer = 0;
+
+function petCat(el) {
+    if (!catBubble) {
+        catBubble = document.createElement('div');
+        catBubble.className = 'cat-bubble';
+        catBubble.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(catBubble);
+    }
+
+    const lines = ['MEOW!', 'MROW!', 'PRRR...', 'MEOW MEOW!'];
+    catBubble.textContent = lines[Math.floor(Math.random() * lines.length)];
+    catBubble.classList.remove('show', 'below');
+
+    const r = el.getBoundingClientRect();
+    const bw = catBubble.offsetWidth;
+    const bh = catBubble.offsetHeight;
+    let left = r.left + r.width / 2 - bw / 2;
+    let top = r.top - bh - 12;
+    let below = false;
+    if (top < 8) {
+        top = r.bottom + 12;
+        below = true;
+    }
+    left = Math.max(8, Math.min(innerWidth - bw - 8, left));
+    top = Math.max(8, Math.min(innerHeight - bh - 8, top));
+    catBubble.style.left = Math.round(left) + 'px';
+    catBubble.style.top = Math.round(top) + 'px';
+    catBubble.classList.toggle('below', below);
+    catBubble.classList.add('show');
+
+    clearTimeout(catBubbleTimer);
+    catBubbleTimer = setTimeout(() => catBubble.classList.remove('show'), 1400);
+
+    el.classList.remove('is-petting');
+    void el.offsetWidth;
+    el.classList.add('is-petting');
+    clearTimeout(el.petTimer);
+    el.petTimer = setTimeout(() => el.classList.remove('is-petting'), 1000);
+}
+
+/* ---------- Footer contact feedback ---------- */
+function initFooterContact() {
+    const link = document.querySelector('.footer-links a[href="#contact"]');
+    const section = document.getElementById('contact');
+    if (!link || !section) return;
+    link.addEventListener('click', () => {
+        // At the very bottom the contact section is already in view, so the
+        // browser has nothing left to scroll. Step it up a little so the
+        // link visibly responds, then flash the section.
+        section.classList.add('footer-jump');
+        section.classList.remove('is-spotlit');
+        void section.offsetWidth;
+        section.classList.add('is-spotlit');
+        clearTimeout(initFooterContact.timer);
+        initFooterContact.timer = setTimeout(() => {
+            section.classList.remove('is-spotlit');
+            section.classList.remove('footer-jump');
+        }, 1400);
     });
 }
 
