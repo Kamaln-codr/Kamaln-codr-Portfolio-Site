@@ -272,24 +272,60 @@ function initTour() {
         });
     }
 
-    function placeBubble(el) {
+    function scrollToTarget(el, token) {
+        return new Promise(resolve => {
+            el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+            if (reduce) return resolve();
+            const started = performance.now();
+            let last = window.scrollY;
+            let still = 0;
+            const tick = () => {
+                if (token !== tour.token) return resolve();
+                const y = window.scrollY;
+                if (Math.abs(y - last) < 0.5) still++; else { still = 0; last = y; }
+                if (still >= 5 || performance.now() - started > 1400) return resolve();
+                requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        });
+    }
+
+    function bubbleSpot(el) {
         const r = el.getBoundingClientRect();
         const margin = 14;
+        const bw = bubble.offsetWidth;
+        const bh = bubble.offsetHeight;
+        const maxLeft = Math.max(margin, innerWidth - bw - margin);
+        const maxTop = Math.max(margin, innerHeight - bh - margin);
+
+        let left = r.right + 20;
+        if (left + bw > innerWidth - margin) left = r.left - bw - 20;
+
+        let top = r.bottom + 18;
+        if (top + bh > innerHeight - margin) top = r.top - bh - 18;
+
+        // If neither side fits (or the target is an edge case), centre on it.
+        if (left < margin || left + bw > innerWidth - margin) left = r.left + r.width / 2 - bw / 2;
+        if (top < margin || top + bh > innerHeight - margin) top = r.top + r.height / 2 - bh / 2;
+
+        // Final hard clamp: never leave the viewport, no matter what.
+        return { left: clamp(left, margin, maxLeft), top: clamp(top, margin, maxTop) };
+    }
+
+    function layoutBubble(el) {
+        if (!el) return;
+        const spot = bubbleSpot(el);
+        bubble.style.left = Math.round(spot.left) + 'px';
+        bubble.style.top = Math.round(spot.top) + 'px';
+    }
+
+    function placeBubble(el) {
         bubble.classList.remove('show');
         bubble.style.opacity = '0';
         bubble.style.visibility = 'hidden';
         bubble.style.left = '0px';
         bubble.style.top = '0px';
-        const bw = bubble.offsetWidth;
-        const bh = bubble.offsetHeight;
-        let left = r.right + 20;
-        if (left + bw > innerWidth - margin) left = r.left - bw - 20;
-        if (left < margin) left = clamp(r.left + r.width / 2 - bw / 2, margin, innerWidth - bw - margin);
-        let top = r.bottom + 18;
-        if (top + bh > innerHeight - margin) top = r.top - bh - 18;
-        if (top < margin) top = clamp(r.top + r.height / 2 - bh / 2, margin, innerHeight - bh - margin);
-        bubble.style.left = left + 'px';
-        bubble.style.top = top + 'px';
+        layoutBubble(el);
         bubble.style.visibility = 'visible';
         bubble.style.opacity = '1';
         bubble.classList.add('show');
@@ -307,8 +343,7 @@ function initTour() {
 
         const inNav = !!el.closest('.navbar');
         if (!inNav) {
-            el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-            await wait(reduce ? 0 : 430);
+            await scrollToTarget(el, token);
             if (token !== tour.token) return;
         }
 
@@ -322,6 +357,10 @@ function initTour() {
         cursor.classList.add('click');
         setTimeout(() => cursor.classList.remove('click'), 260);
         placeBubble(el);
+        // Second pass in case fonts, images or the scroll settle shifted the layout.
+        requestAnimationFrame(() => {
+            if (token === tour.token && tour.active) layoutBubble(el);
+        });
 
         barEl.style.transition = 'none';
         barEl.style.width = '0%';
@@ -367,6 +406,18 @@ function initTour() {
         btn.setAttribute('aria-pressed', 'false');
         showToast(completed ? 'Tour complete — you know the place now. ✦' : 'Tour closed. Explore freely.');
     }
+
+    let relayoutRaf = 0;
+    const scheduleRelayout = () => {
+        if (!tour.active || !tour.focused) return;
+        cancelAnimationFrame(relayoutRaf);
+        relayoutRaf = requestAnimationFrame(() => {
+            if (tour.active) layoutBubble(tour.focused);
+        });
+    };
+    addEventListener('scroll', scheduleRelayout, { passive: true });
+    addEventListener('resize', scheduleRelayout, { passive: true });
+    addEventListener('orientationchange', () => setTimeout(scheduleRelayout, 150));
 
     btn.addEventListener('click', () => {
         if (tour.active) endTour(false); else runTour();

@@ -899,6 +899,10 @@ body.tour-on { cursor: default; }
     z-index: 10003;
     width: 320px;
     max-width: calc(100vw - 28px);
+    max-height: calc(100vh - 28px);
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 14px 16px 16px;
     background: var(--cream);
     border: var(--border);
