@@ -2,7 +2,6 @@
 (() => {
     const KEY = 'kt-theme';
     const root = document.documentElement;
-    const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
     const read = () => {
         try {
@@ -44,7 +43,7 @@
     };
 
     const saved = read();
-    const initial = saved || (darkQuery && darkQuery.matches ? 'dark' : 'light');
+    const initial = saved || 'light';
     root.setAttribute('data-theme', initial);
     syncMeta(initial);
 
@@ -57,13 +56,5 @@
             });
         }
         syncButton(root.getAttribute('data-theme'));
-
-        if (!darkQuery) return;
-        const followSystem = event => {
-            if (read()) return;
-            apply(event.matches ? 'dark' : 'light', false);
-        };
-        if (darkQuery.addEventListener) darkQuery.addEventListener('change', followSystem);
-        else if (darkQuery.addListener) darkQuery.addListener(followSystem);
     });
 })();
