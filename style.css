@@ -1042,7 +1042,9 @@ section { scroll-margin-top: 96px; }
     border: var(--border);
     box-shadow: var(--shadow-sm);
     font-family: var(--font-pixel);
-    font-size: 1rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1;
 }
 .what-card h3 {
     font-family: var(--font-pixel);
@@ -1082,7 +1084,9 @@ section { scroll-margin-top: 96px; }
     background: var(--pink);
     border: 2px solid var(--ink);
     font-family: var(--font-pixel);
-    font-size: .7rem;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1;
 }
 .skill-name {
     flex: 1;
@@ -1116,7 +1120,8 @@ section { scroll-margin-top: 96px; }
 }
 .marquee-track span {
     font-family: var(--font-pixel);
-    font-size: .88rem;
+    font-size: 1rem;
+    font-weight: 700;
     letter-spacing: .05em;
     color: var(--ink);
     white-space: nowrap;
@@ -1567,7 +1572,7 @@ body.tour-on { cursor: default; }
     border: 3px solid var(--ink);
     box-shadow: 3px 3px 0 var(--ink);
     font-family: var(--font-pixel-2);
-    font-size: .64rem;
+    font-size: .78rem;
     font-weight: 700;
     letter-spacing: .06em;
     transition: transform .12s ease, box-shadow .12s ease;
@@ -1608,7 +1613,7 @@ body.tour-on { cursor: default; }
     .pt-info h2 { font-size: 1rem; }
     .pt-tag, .pt-tech span { font-size: .56rem; }
     .pt-info p { font-size: .72rem; }
-    .pt-btn { font-size: .7rem; padding: 9px; }
+    .pt-btn { font-size: .78rem; padding: 9px; }
     .contact-wrap { grid-template-columns: 1fr auto; }
 }
 
@@ -1707,7 +1712,7 @@ body.tour-on { cursor: default; }
     .pt-info h2 { font-size: 1rem; }
     .pt-info p { font-size: .74rem; }
     .pt-tag, .pt-tech span { font-size: .56rem; }
-    .pt-btn { font-size: .72rem; padding: 9px; }
+    .pt-btn { font-size: .82rem; padding: 9px; }
     .page-meta span { font-size: .56rem; }
     .tour-bubble { width: calc(100vw - 28px); }
     .footer-links { gap: 12px; }
@@ -1780,6 +1785,8 @@ body.tour-on { cursor: default; }
 :root[data-theme="dark"] .project-tab:hover { box-shadow: 9px 9px 0 rgba(242, 231, 239, .36); }
 :root[data-theme="dark"] .pt-btn { box-shadow: 3px 3px 0 rgba(242, 231, 239, .28); }
 :root[data-theme="dark"] .pt-btn:hover { box-shadow: 5px 5px 0 rgba(242, 231, 239, .36); }
+:root[data-theme="dark"] a.pt-btn { color: var(--on-accent); }
+:root[data-theme="dark"] .project-tab:nth-child(3) a.pt-btn { background: var(--pink); }
 :root[data-theme="dark"] .tour-bubble { box-shadow: 8px 8px 0 rgba(242, 231, 239, .3); }
 :root[data-theme="dark"] .cat { filter: drop-shadow(4px 4px 0 rgba(242, 231, 239, .32)); }
 
@@ -1805,6 +1812,15 @@ body.tour-on { cursor: default; }
 }
 :root[data-theme="dark"] .hero-cta .btn-pink:active {
     box-shadow: 2px 2px 0 rgba(85, 229, 45, .45);
+}
+
+/* THAKUR uses a dark orange shadow instead of the bright cream outline. */
+:root[data-theme="dark"] .name-line-2 {
+    text-shadow:
+        .055em .055em 0 rgba(255, 81, 74, .34),
+        -.022em -.022em 0 rgba(255, 81, 74, .24),
+        .022em -.022em 0 rgba(255, 81, 74, .24),
+        -.022em .022em 0 rgba(255, 81, 74, .24);
 }
 
 /* Three-stat row: green, yellow, red. */
@@ -1847,10 +1863,18 @@ body.tour-on { cursor: default; }
 
 :root[data-theme="dark"] .contact {
     background-color: #160a18;
-    background-image:
-        linear-gradient(to right, rgba(242, 231, 239, .06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(242, 231, 239, .06) 1px, transparent 1px);
+    background-image: none;
     color: #f2e7ef;
+}
+:root[data-theme="dark"] .contact .btn-cream {
+    border-color: var(--blue);
+    box-shadow: 5px 5px 0 rgba(255, 81, 74, .38);
+}
+:root[data-theme="dark"] .contact .btn-cream:hover {
+    box-shadow: 7px 7px 0 rgba(255, 81, 74, .48);
+}
+:root[data-theme="dark"] .contact .btn-cream:active {
+    box-shadow: 2px 2px 0 rgba(255, 81, 74, .48);
 }
 :root[data-theme="dark"] .contact .kicker,
 :root[data-theme="dark"] .contact .section-title { color: #f2e7ef; }
