@@ -721,7 +721,7 @@ section { scroll-margin-top: 96px; }
 }
 .gh-profile:hover,
 .gh-profile:focus-visible { background: var(--pink); color: var(--on-accent); }
-.gh-mode { background: var(--pink); color: var(--on-accent); }
+.gh-mode { background: var(--pink); color: var(--on-accent); font-size: .6rem; }
 .gh-mode:hover,
 .gh-mode:focus-visible { background: var(--solid-cream); border-color: var(--solid-cream); }
 .gh-chart-shell { display: flex; flex: 1; flex-direction: column; gap: 8px; min-height: 0; }
