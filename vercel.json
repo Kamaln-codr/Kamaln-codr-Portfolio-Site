@@ -6,7 +6,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' 'sha256-0ZB1FN+oJtP0YxuEF2kzw2lb3SpppUCwWFwlFHwXW1I=' 'sha256-PLHT60IOQwM6nVyI+XCCEpOvhudfTps4jKrgMTRCcuY='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'none'; worker-src 'none'; media-src 'none'; manifest-src 'self'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' 'sha256-0ZB1FN+oJtP0YxuEF2kzw2lb3SpppUCwWFwlFHwXW1I=' 'sha256-PLHT60IOQwM6nVyI+XCCEpOvhudfTps4jKrgMTRCcuY='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://github-contributions-api.jogruber.de; frame-src 'self'; frame-ancestors 'none'; worker-src 'none'; media-src 'none'; manifest-src 'self'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests"
         },
         {
           "key": "Strict-Transport-Security",

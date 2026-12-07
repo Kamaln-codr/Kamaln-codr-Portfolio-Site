@@ -18,7 +18,7 @@ Please do not open a public issue for a security report.
 
 - Strict Content Security Policy with SHA-256 hashes for the inline structured data
 - No inline event handlers, `eval`, `innerHTML`, `document.write`, or `javascript:` links
-- Self-hosted fonts and avatar, with no third-party runtime requests
+- Self-hosted fonts and avatar; the only third-party runtime request is the read-only contribution JSON from github-contributions-api.jogruber.de
 - External links use `noopener` and `noreferrer`
 - Clickjacking, MIME sniffing, referrer, and permissions headers in `vercel.json`
 - HTTPS with HSTS on Vercel

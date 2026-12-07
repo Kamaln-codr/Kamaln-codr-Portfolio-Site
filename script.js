@@ -48,13 +48,13 @@ function initAvatar() {
     img.src = src;
 }
 
-/* ---------- GitHub contribution snapshot ---------- */
-/* Last 12 months, captured 2026-12-06. Update the counts to refresh the graph. */
+/* ---------- GitHub contribution activity ---------- */
+/* Offline fallback captured 2026-12-06. Live counts load on top of this so the
+   card always shows the month that is current when the page is opened. */
+const GITHUB_USER = 'Kamaln-codr';
+const GITHUB_MONTH_API = 'https://github-contributions-api.jogruber.de/v4/' +
+    GITHUB_USER + '?y=last';
 const GITHUB_ACTIVITY = {
-    start: '2025-12-07',
-    end: '2026-12-06',
-    total: 33,
-    activeDays: 12,
     days: {
         '2025-12-29': [1, 1],
         '2026-01-06': [1, 1],
@@ -67,67 +67,453 @@ const GITHUB_ACTIVITY = {
         '2026-11-27': [3, 2],
         '2026-11-29': [4, 3],
         '2026-12-05': [4, 3],
-        '2026-12-06': [6, 4]
+        '2026-12-06': [7, 4]
     }
 };
 
-function initContributions() {
+const contributionState = {
+    today: new Date(),
+    days: {},
+    months: [],
+    selectedYear: 0,
+    selectedMonth: 0,
+    mode: 'blocks'
+};
+
+function contributionPad2(value) {
+    return String(value).padStart(2, '0');
+}
+
+function contributionMonthKey(year, month) {
+    return year + '-' + contributionPad2(month + 1);
+}
+
+function contributionMonthName(year, month) {
+    return new Date(year, month, 1).toLocaleDateString('en-US', {
+        month: 'long'
+    }).toUpperCase() + ' ' + year;
+}
+
+function contributionShortName(year, month) {
+    return new Date(year, month, 1).toLocaleDateString('en-US', {
+        month: 'short'
+    }).toUpperCase() + ' ' + year;
+}
+
+function contributionDateLabel(year, month, day) {
+    return new Date(year, month, day).toLocaleDateString('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric'
+    });
+}
+
+function contributionEntry(days, year, month, day) {
+    const entry = days[contributionMonthKey(year, month) + '-' + contributionPad2(day)];
+    return {
+        count: entry ? Math.max(0, Number(entry[0]) || 0) : 0,
+        level: entry ? Math.min(4, Math.max(0, Number(entry[1]) || 0)) : 0
+    };
+}
+
+function contributionMonthSummary(days, year, month) {
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    let total = 0;
+    let activeDays = 0;
+    let maxCount = 0;
+
+    for (let day = 1; day <= daysInMonth; day++) {
+        const count = contributionEntry(days, year, month, day).count;
+        total += count;
+        if (count > 0) activeDays += 1;
+        if (count > maxCount) maxCount = count;
+    }
+
+    return { daysInMonth, total, activeDays, maxCount: Math.max(1, maxCount) };
+}
+
+function buildContributionBlocks(days, year, month, summary) {
+    const fragment = document.createDocumentFragment();
+    const weekdays = document.createElement('div');
+    weekdays.className = 'gh-weekdays';
+    weekdays.setAttribute('aria-hidden', 'true');
+    ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].forEach(name => {
+        const dayName = document.createElement('span');
+        dayName.textContent = name;
+        weekdays.append(dayName);
+    });
+
+    const grid = document.createElement('div');
+    grid.className = 'gh-month-grid';
+    grid.setAttribute('aria-hidden', 'true');
+    const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
+
+    for (let day = 1; day <= summary.daysInMonth; day++) {
+        const entry = contributionEntry(days, year, month, day);
+        const dateLabel = contributionDateLabel(year, month, day);
+        const cell = document.createElement('span');
+        cell.className = 'gh-day gh-l' + entry.level;
+        cell.setAttribute('aria-hidden', 'true');
+        cell.title = entry.count === 0
+            ? 'No contributions on ' + dateLabel
+            : entry.count + (entry.count === 1 ? ' contribution' : ' contributions') +
+                ' on ' + dateLabel;
+        if (day === 1 && firstWeekday > 0) {
+            cell.style.gridColumnStart = String(firstWeekday + 1);
+        }
+
+        const number = document.createElement('span');
+        number.className = 'gh-day-num';
+        number.textContent = String(day);
+        cell.append(number);
+        grid.append(cell);
+    }
+
+    fragment.append(weekdays, grid);
+    return fragment;
+}
+
+function buildContributionLine(days, year, month, summary) {
+    const wrap = document.createElement('div');
+    wrap.className = 'gh-line-wrap';
+
+    const plot = document.createElement('div');
+    plot.className = 'gh-line-plot';
+    plot.setAttribute('aria-hidden', 'true');
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('class', 'gh-line-svg');
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('focusable', 'false');
+
+    const totalDays = summary.daysInMonth;
+    const topPad = 10;
+    const bottomPad = 6;
+    const scaleMax = Math.max(4, summary.maxCount);
+    const entries = [];
+
+    for (let day = 1; day <= totalDays; day++) {
+        entries.push(contributionEntry(days, year, month, day));
+    }
+
+    const xAt = index => ((index + 0.5) / totalDays) * 100;
+    const yAt = value => topPad +
+        (1 - Math.min(value, scaleMax) / scaleMax) * (100 - topPad - bottomPad);
+    const points = entries.map((entry, index) =>
+        xAt(index).toFixed(2) + ',' + yAt(entry.count).toFixed(2)).join(' ');
+
+    [topPad, 100 - bottomPad].forEach(y => {
+        const grid = document.createElementNS(svgNS, 'line');
+        grid.setAttribute('x1', '0');
+        grid.setAttribute('y1', String(y));
+        grid.setAttribute('x2', '100');
+        grid.setAttribute('y2', String(y));
+        grid.setAttribute('class', 'gh-line-grid');
+        svg.append(grid);
+    });
+
+    const area = document.createElementNS(svgNS, 'polygon');
+    area.setAttribute('points', '0,100 ' + points + ' 100,100');
+    area.setAttribute('class', 'gh-line-area');
+    svg.append(area);
+
+    const line = document.createElementNS(svgNS, 'polyline');
+    line.setAttribute('points', points);
+    line.setAttribute('class', 'gh-line-stroke');
+    svg.append(line);
+
+    plot.append(svg);
+
+    const dots = entries.map((entry, index) => {
+        const dot = document.createElement('span');
+        dot.className = 'gh-point' + (entry.count > 0 ? ' is-active' : '');
+        dot.style.left = xAt(index) + '%';
+        dot.style.top = yAt(entry.count) + '%';
+        plot.append(dot);
+        return dot;
+    });
+
+    const tooltip = document.createElement('div');
+    tooltip.className = 'gh-tip';
+    tooltip.hidden = true;
+    const tipDate = document.createElement('span');
+    tipDate.className = 'gh-tip-date';
+    const tipCount = document.createElement('span');
+    tipCount.className = 'gh-tip-count';
+    tooltip.append(tipDate, tipCount);
+    plot.append(tooltip);
+
+    let hovered = -1;
+
+    function hideTooltip() {
+        if (hovered >= 0) dots[hovered].classList.remove('is-hover');
+        hovered = -1;
+        tooltip.hidden = true;
+    }
+
+    function showTooltip(index) {
+        if (index === hovered) return;
+        if (hovered >= 0) dots[hovered].classList.remove('is-hover');
+        hovered = index;
+
+        const entry = entries[index];
+        const date = new Date(year, month, index + 1);
+        tipDate.textContent = date.toLocaleDateString('en-US', {
+            weekday: 'long', month: 'short', day: 'numeric', year: 'numeric'
+        }).toUpperCase();
+        tipCount.textContent = entry.count +
+            (entry.count === 1 ? ' contribution' : ' contributions');
+
+        dots[index].classList.add('is-hover');
+        tooltip.hidden = false;
+
+        const rect = plot.getBoundingClientRect();
+        const x = (rect.width * xAt(index)) / 100;
+        const y = (rect.height * yAt(entry.count)) / 100;
+        const width = tooltip.offsetWidth;
+        const edge = 4;
+
+        tooltip.style.left = Math.min(Math.max(x, width / 2 + edge),
+            Math.max(width / 2 + edge, rect.width - width / 2 - edge)) + 'px';
+
+        if (y < 58) {
+            tooltip.classList.add('is-below');
+            tooltip.style.top = (y + 10) + 'px';
+        } else {
+            tooltip.classList.remove('is-below');
+            tooltip.style.top = (y - 10) + 'px';
+        }
+    }
+
+    function indexAt(clientX) {
+        const rect = plot.getBoundingClientRect();
+        if (!rect.width) return 0;
+        const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        return Math.min(totalDays - 1, Math.floor(ratio * totalDays));
+    }
+
+    plot.addEventListener('pointermove', event => {
+        showTooltip(indexAt(event.clientX));
+    });
+    plot.addEventListener('pointerdown', event => {
+        showTooltip(indexAt(event.clientX));
+    });
+    plot.addEventListener('pointerleave', hideTooltip);
+
+    const axis = document.createElement('div');
+    axis.className = 'gh-line-axis';
+    axis.setAttribute('aria-hidden', 'true');
+    [1, Math.ceil(totalDays / 2), totalDays].forEach(day => {
+        const label = document.createElement('span');
+        label.textContent = String(day);
+        axis.append(label);
+    });
+
+    wrap.append(plot, axis);
+    const fragment = document.createDocumentFragment();
+    fragment.append(wrap);
+    return fragment;
+}
+
+function closeContributionMenu() {
+    const menu = document.getElementById('ghMonthMenu');
+    const button = document.getElementById('ghMonthBtn');
+    if (menu) menu.hidden = true;
+    if (button) button.setAttribute('aria-expanded', 'false');
+}
+
+function positionContributionMenu() {
+    const menu = document.getElementById('ghMonthMenu');
+    const chart = document.getElementById('ghChart');
+    const card = chart ? chart.closest('.github-card') : null;
+    if (!menu || menu.hidden || !card) return;
+
+    const row = menu.parentElement;
+    const cardRect = card.getBoundingClientRect();
+    const rowRect = row.getBoundingClientRect();
+    const below = Math.floor(cardRect.bottom - rowRect.bottom - 12);
+    const above = Math.floor(rowRect.top - cardRect.top - 12);
+    const openAbove = below < 150 && above > below;
+    const space = Math.max(0, Math.min(224, openAbove ? above : below));
+
+    menu.classList.toggle('is-above', openAbove);
+    menu.style.maxHeight = space + 'px';
+    menu.style.maxWidth = Math.max(140, Math.floor(cardRect.width - 48)) + 'px';
+}
+
+function buildContributionMenu() {
+    const menu = document.getElementById('ghMonthMenu');
+    if (!menu) return;
+
+    const state = contributionState;
+    menu.textContent = '';
+
+    state.months.forEach(({ year, month }) => {
+        const summary = contributionMonthSummary(state.days, year, month);
+        const selected = year === state.selectedYear && month === state.selectedMonth;
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'gh-month-option';
+        if (selected) option.setAttribute('aria-current', 'true');
+
+        const name = document.createElement('span');
+        name.className = 'gh-month-option-name';
+        name.textContent = contributionShortName(year, month);
+
+        const count = document.createElement('span');
+        count.className = 'gh-month-option-count';
+        count.textContent = String(summary.total);
+
+        const hidden = document.createElement('span');
+        hidden.className = 'sr-only';
+        hidden.textContent = ' contributions';
+        count.append(hidden);
+
+        option.append(name, count);
+        option.addEventListener('click', () => {
+            state.selectedYear = year;
+            state.selectedMonth = month;
+            closeContributionMenu();
+            renderContributionCard();
+            const button = document.getElementById('ghMonthBtn');
+            if (button) button.focus();
+        });
+        menu.append(option);
+    });
+}
+
+function renderContributionCard() {
     const chart = document.getElementById('ghChart');
     if (!chart) return;
 
+    const state = contributionState;
+    const year = state.selectedYear;
+    const month = state.selectedMonth;
+    const summary = contributionMonthSummary(state.days, year, month);
+    const monthTitle = contributionMonthName(year, month);
+    const isCurrent = year === state.today.getFullYear() &&
+        month === state.today.getMonth();
     const totalEl = document.getElementById('ghTotal');
+    const totalLabel = document.getElementById('ghTotalLabel');
     const activeEl = document.getElementById('ghActiveDays');
-    if (totalEl) totalEl.textContent = String(GITHUB_ACTIVITY.total);
-    if (activeEl) activeEl.textContent = String(GITHUB_ACTIVITY.activeDays);
+    const monthEl = document.getElementById('ghMonth');
+    const modeBtn = document.getElementById('ghMode');
+
+    if (totalEl) totalEl.textContent = String(summary.total);
+    if (totalLabel) {
+        totalLabel.textContent = isCurrent
+            ? 'contributions this month'
+            : 'contributions in ' + contributionShortName(year, month);
+    }
+    if (activeEl) activeEl.textContent = String(summary.activeDays);
+    if (monthEl) monthEl.textContent = monthTitle;
+
+    const modeName = state.mode === 'graph' ? 'line graph' : 'block chart';
     chart.setAttribute('aria-label',
-        'GitHub contribution activity for the last 12 months: ' +
-        GITHUB_ACTIVITY.total + ' contributions across ' +
-        GITHUB_ACTIVITY.activeDays + ' active days.');
+        'GitHub contribution ' + modeName + ' for ' + monthTitle + ': ' +
+        summary.total + (summary.total === 1 ? ' contribution' : ' contributions') +
+        ' across ' + summary.activeDays +
+        (summary.activeDays === 1 ? ' active day.' : ' active days.'));
 
     chart.textContent = '';
-    const dayMs = 86400000;
-    const start = new Date(GITHUB_ACTIVITY.start + 'T00:00:00Z');
-    const end = new Date(GITHUB_ACTIVITY.end + 'T00:00:00Z');
-    const totalDays = Math.round((end - start) / dayMs) + 1;
-    const half = 27 * 7;
-    const iso = date => date.toISOString().slice(0, 10);
-    const fmtDate = date => date.toLocaleDateString('en-US', {
-        month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'
-    });
-    const fmtMonth = date => date.toLocaleDateString('en-US', {
-        month: 'short', year: 'numeric', timeZone: 'UTC'
-    }).toUpperCase();
+    chart.append(state.mode === 'graph'
+        ? buildContributionLine(state.days, year, month, summary)
+        : buildContributionBlocks(state.days, year, month, summary));
 
-    let weeks = null;
-    for (let i = 0; i < totalDays; i++) {
-        if (i === 0 || i === half) {
-            const strip = document.createElement('div');
-            strip.className = 'gh-strip';
-            strip.setAttribute('aria-hidden', 'true');
+    if (modeBtn) {
+        modeBtn.textContent = state.mode === 'blocks' ? 'GRAPH' : 'BLOCKS';
+        modeBtn.setAttribute('aria-label',
+            state.mode === 'blocks'
+                ? 'GRAPH: switch to line graph view'
+                : 'BLOCKS: switch to block chart view');
+        modeBtn.title = state.mode === 'blocks'
+            ? 'Switch to line graph view'
+            : 'Switch to block chart view';
+    }
+}
 
-            const label = document.createElement('div');
-            label.className = 'gh-strip-label';
-            const stripStart = new Date(start.getTime() + i * dayMs);
-            const stripEnd = new Date(Math.min(start.getTime() + (i + half - 1) * dayMs, end.getTime()));
-            label.textContent = fmtMonth(stripStart) + ' - ' + fmtMonth(stripEnd);
+async function initContributions() {
+    const chart = document.getElementById('ghChart');
+    if (!chart || chart.dataset.initialized === 'true') return;
+    chart.dataset.initialized = 'true';
 
-            weeks = document.createElement('div');
-            weeks.className = 'gh-weeks';
-            strip.append(label, weeks);
-            chart.append(strip);
-        }
+    const state = contributionState;
+    state.today = new Date();
+    state.days = Object.assign({}, GITHUB_ACTIVITY.days);
+    state.selectedYear = state.today.getFullYear();
+    state.selectedMonth = state.today.getMonth();
+    /* Fresh visits always start in block chart mode; the mode is not persisted. */
+    state.mode = 'blocks';
+    state.months = [];
 
-        const date = new Date(start.getTime() + i * dayMs);
-        const entry = GITHUB_ACTIVITY.days[iso(date)];
-        const count = entry ? entry[0] : 0;
-        const level = entry ? entry[1] : 0;
-        const cell = document.createElement('span');
-        cell.className = 'gh-cell gc-l' + level;
-        cell.setAttribute('aria-hidden', 'true');
-        cell.title = count === 0
-            ? 'No contributions on ' + fmtDate(date)
-            : count + (count === 1 ? ' contribution' : ' contributions') + ' on ' + fmtDate(date);
-        weeks.append(cell);
+    for (let index = 0; index < 12; index++) {
+        const date = new Date(state.today.getFullYear(), state.today.getMonth() - index, 1);
+        state.months.push({ year: date.getFullYear(), month: date.getMonth() });
+    }
+
+    const modeBtn = document.getElementById('ghMode');
+    if (modeBtn) {
+        modeBtn.addEventListener('click', () => {
+            state.mode = state.mode === 'blocks' ? 'graph' : 'blocks';
+            renderContributionCard();
+        });
+    }
+
+    const monthBtn = document.getElementById('ghMonthBtn');
+    const menu = document.getElementById('ghMonthMenu');
+    if (monthBtn && menu) {
+        monthBtn.addEventListener('click', () => {
+            if (menu.hidden) {
+                buildContributionMenu();
+                menu.hidden = false;
+                monthBtn.setAttribute('aria-expanded', 'true');
+                positionContributionMenu();
+                const selected = menu.querySelector('[aria-current="true"]');
+                if (selected) selected.focus();
+            } else {
+                closeContributionMenu();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (!menu.hidden) positionContributionMenu();
+        });
+
+        document.addEventListener('click', event => {
+            if (menu.hidden) return;
+            if (menu.contains(event.target) || monthBtn.contains(event.target)) return;
+            closeContributionMenu();
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || menu.hidden) return;
+            closeContributionMenu();
+            monthBtn.focus();
+        });
+    }
+
+    renderContributionCard();
+
+    try {
+        const response = await fetch(GITHUB_MONTH_API, {
+            headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) return;
+
+        const data = await response.json();
+        if (!data || !Array.isArray(data.contributions)) return;
+
+        data.contributions.forEach(item => {
+            if (!item || typeof item.date !== 'string') return;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(item.date)) return;
+            state.days[item.date] = [
+                Math.max(0, Number(item.count) || 0),
+                Math.min(4, Math.max(0, Number(item.level) || 0))
+            ];
+        });
+        renderContributionCard();
+    } catch (error) {
+        /* Offline or blocked request: keep the embedded snapshot. */
     }
 }
 

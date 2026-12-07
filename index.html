@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' 'sha256-0ZB1FN+oJtP0YxuEF2kzw2lb3SpppUCwWFwlFHwXW1I='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; worker-src 'none'; media-src 'none'; manifest-src 'self'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; script-src 'self' 'sha256-0ZB1FN+oJtP0YxuEF2kzw2lb3SpppUCwWFwlFHwXW1I='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://github-contributions-api.jogruber.de; frame-src 'self'; worker-src 'none'; media-src 'none'; manifest-src 'self'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Kamalnayan Thakur, Python Developer Who Builds &amp; Automates</title>
     <meta name="description" content="Portfolio of Kamalnayan Thakur, a Python developer from India building small, useful tools, automating repetitive work, and exploring data with Pandas and Matplotlib.">
@@ -180,14 +180,26 @@
                                 <div class="gh-head">
                                     <div>
                                         <span class="gh-kicker">GITHUB ACTIVITY</span>
-                                        <p class="gh-total"><strong id="ghTotal">33</strong><span>contributions in the last 12 months</span></p>
+                                        <p class="gh-total"><strong id="ghTotal">11</strong><span id="ghTotalLabel">contributions this month</span></p>
                                     </div>
-                                    <a class="gh-profile" href="https://github.com/Kamaln-codr" target="_blank" rel="me noopener noreferrer">PROFILE ↗</a>
+                                    <div class="gh-head-actions">
+                                        <a class="gh-action gh-profile" href="https://github.com/Kamaln-codr" target="_blank" rel="me noopener noreferrer">PROFILE ↗</a>
+                                        <button class="gh-action gh-mode" id="ghMode" type="button" aria-label="GRAPH: switch to line graph view" title="Switch to line graph view">GRAPH</button>
+                                    </div>
                                 </div>
-                                <div class="gh-chart" id="ghChart" role="img" aria-label="GitHub contribution activity for the last 12 months: 33 contributions across 12 active days."></div>
+                                <div class="gh-chart-shell">
+                                    <div class="gh-month-row">
+                                        <div class="gh-month" id="ghMonth">DECEMBER 2026</div>
+                                        <button class="gh-month-btn" id="ghMonthBtn" type="button" aria-label="Choose a month" aria-expanded="false" aria-controls="ghMonthMenu">
+                                            <span aria-hidden="true">▼</span>
+                                        </button>
+                                        <div class="gh-month-menu" id="ghMonthMenu" role="group" aria-label="Contribution months" hidden></div>
+                                    </div>
+                                    <div class="gh-chart" id="ghChart" role="img" aria-label="GitHub contribution activity for the current month."></div>
+                                </div>
                                 <noscript><p class="gh-fallback"><a href="https://github.com/Kamaln-codr" target="_blank" rel="me noopener noreferrer">View contributions on GitHub ↗</a></p></noscript>
                                 <div class="gh-foot">
-                                    <span class="gh-meta"><strong id="ghActiveDays">12</strong> active days</span>
+                                    <span class="gh-meta"><strong id="ghActiveDays">0</strong> active days</span>
                                     <span class="gh-legend" aria-hidden="true">LESS <i class="gh-swatch gc-l0"></i><i class="gh-swatch gc-l1"></i><i class="gh-swatch gc-l2"></i><i class="gh-swatch gc-l3"></i><i class="gh-swatch gc-l4"></i> MORE</span>
                                 </div>
                             </div>
