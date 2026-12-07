@@ -768,11 +768,11 @@ function initTour() {
         { sel: '#tutorialBtn', title: 'THE TUTORIAL BUTTON', text: 'This button launches the guided tour currently on screen. Replayable at any time.' },
         { sel: '.nav-links a[href="#about"]', title: 'ABOUT', text: 'The About link jumps to the introduction, current focus, and social links.' },
         { sel: '#about .section-title', title: '01 / ABOUT', text: 'A short bio, a GitHub contribution graph, and the key facts. No profile photo in sight.' },
-        { sel: '.what-grid', title: '02 / WHAT I DO', text: 'Build, automate, analyze: three habits behind the work, all in Python.' },
         { sel: '.nav-links a[href="#skills"]', title: 'SKILLS', text: 'The Skills link jumps to the current toolkit.' },
-        { sel: '#skills .skills-grid', title: '03 / SKILLS', text: 'Python, Pandas, NumPy, Matplotlib, and MySQL make up the current toolkit, plus a ticker for what is still loading.' },
+        { sel: '#skills .skills-grid', title: '02 / SKILLS', text: 'Python, Pandas, NumPy, Matplotlib, and MySQL make up the current toolkit, plus a ticker for what is still loading.' },
         { sel: '.nav-links a[href="projects.html"]', title: 'PROJECTS PAGE', text: 'This link opens the dedicated build log: four 4:3 project tabs, each with a repo button.' },
-        { sel: '.featured', title: '04 / FEATURED PROJECT', text: 'Lifesense is the hero project. Three more live repositories sit underneath.' },
+        { sel: '.featured', title: '03 / FEATURED PROJECT', text: 'Lifesense is the hero project. Three more live repositories sit underneath.' },
+        { sel: '.what-grid', title: '04 / WHAT I DO', text: 'Tools, automation, analysis: three ways the work usually shows up, all in Python.' },
         { sel: '.nav-links a[href="#contact"]', title: 'CONTACT', text: 'Contact jumps to GitHub and LinkedIn. No forms, no inbox.' },
         { sel: '.contact-actions', title: 'THE END', text: 'The tour ends here. Buttons open a repository, and Tutorial can be replayed at any time.' }
     ];
@@ -783,14 +783,14 @@ function initTour() {
         { sel: '.brand', title: 'THE PIXEL PORTRAIT', text: 'A pixel portrait built from the GitHub avatar, downscaled to 16-bit. No logo, no monogram.' },
         { sel: '.hero-name', title: 'THE HOMEPAGE', text: 'The full name in giant pixel type: KAMALNAYAN over THAKUR, with the personal line underneath: "I like to build and automate."' },
         { sel: '#tutorialBtn', title: 'THE TUTORIAL BUTTON', text: 'This button launches the guided tour currently on screen. Replayable at any time.' },
-        { sel: '#burger', title: 'THE MENU BUTTON', text: 'On a phone the navigation folds into this menu button. It opens About, Skills, Contact and Projects.' },
+        { sel: '#burger', title: 'THE MENU BUTTON', text: 'On a phone the navigation folds into this menu button. It opens About, Skills, Projects and Contact.' },
         { sel: '#stats .stat', title: 'BY THE NUMBERS', text: 'Six tools and libraries, five public repositories, and thirty-nine GitHub commits, all kept current.' },
         { sel: '#about .section-title', title: '01 / ABOUT', text: 'A short bio, a GitHub contribution graph, and the key facts. No profile photo in sight.' },
-        { sel: '.what-grid .what-card', title: '02 / WHAT I DO', text: 'Build, automate, analyze: three habits behind the work, all in Python.' },
-        { sel: '.skills-grid .skill-tile', title: '03 / SKILLS', text: 'Python, Pandas, NumPy, Matplotlib, and MySQL make up the current toolkit, plus a ticker for what is still loading.' },
-        { sel: '.featured .featured-art', title: '04 / FEATURED PROJECT', text: 'Lifesense is the hero project. Three more live repositories sit underneath.' },
+        { sel: '.skills-grid .skill-tile', title: '02 / SKILLS', text: 'Python, Pandas, NumPy, Matplotlib, and MySQL make up the current toolkit, plus a ticker for what is still loading.' },
+        { sel: '.featured .featured-art', title: '03 / FEATURED PROJECT', text: 'Lifesense is the hero project. Three more live repositories sit underneath.' },
         { sel: '.mini-projects .mini', title: 'MORE PROJECTS', text: 'Three working repositories: a library system, a CLI task manager, and an expense tracker. Each card opens GitHub.' },
         { sel: '.projects-cta .btn', title: 'THE PROJECTS PAGE', text: 'This button opens the dedicated build log: four 4:3 project tabs, each with a repo button.' },
+        { sel: '.what-grid .what-card', title: '04 / WHAT I DO', text: 'Tools, automation, analysis: three ways the work usually shows up, all in Python.' },
         { sel: '.contact-actions', title: 'THE END', text: 'The tour ends here. Buttons open GitHub and LinkedIn, and Tutorial can be replayed at any time.' }
     ];
 
