@@ -854,7 +854,7 @@ section { scroll-margin-top: 96px; }
     position: relative;
     z-index: 1;
     font-family: var(--font-body);
-    font-size: .5rem;
+    font-size: .62rem;
     font-weight: 600;
     line-height: 1;
     color: var(--gh-muted);
@@ -927,7 +927,7 @@ section { scroll-margin-top: 96px; }
 .gh-tip-date {
     display: block;
     font-family: var(--font-pixel-2);
-    font-size: .5rem;
+    font-size: .56rem;
     font-weight: 700;
     line-height: 1.35;
     letter-spacing: .05em;
@@ -935,11 +935,11 @@ section { scroll-margin-top: 96px; }
 .gh-tip-count {
     display: block;
     margin-top: 3px;
-    font-family: var(--font-pixel-2);
-    font-size: .46rem;
-    font-weight: 700;
-    letter-spacing: .05em;
-    opacity: .72;
+    font-family: var(--font-body);
+    font-size: .6rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    opacity: .78;
 }
 .gh-line-axis {
     display: flex;
