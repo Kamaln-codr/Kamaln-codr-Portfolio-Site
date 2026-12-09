@@ -42,6 +42,139 @@
         document.dispatchEvent(new CustomEvent('themechange', { detail: { theme } }));
     };
 
+    /* ---------- Pixel theme wipe ----------
+       Snapshot both themes, then dissolve the incoming one in through a
+       dithered field of pixel cells. Cells flip in a ragged front that starts
+       beneath the toggle; coarse noise keeps it blotchy instead of forming
+       clean rings, and the real page (not a flat fill) is revealed. */
+    const WIPE_MS = 1000;
+    const CELL = 16;
+    const EMPTY_CLIP = 'polygon(0px 0px, 0px 0px, 0px 0px)';
+    let wiping = false;
+
+    const buildField = (ox, oy, width, height) => {
+        const cols = Math.ceil(width / CELL);
+        const rows = Math.ceil(height / CELL);
+        const farthest = Math.max(
+            Math.hypot(ox, oy),
+            Math.hypot(width - ox, oy),
+            Math.hypot(ox, height - oy),
+            Math.hypot(width - ox, height - oy)
+        ) || 1;
+
+        /* Low-resolution noise lattice, interpolated smoothly so revealed
+           cells clump into chunky blobs with stragglers out in front. */
+        const grain = 4;
+        const latCols = Math.ceil(cols / grain) + 2;
+        const latRows = Math.ceil(rows / grain) + 2;
+        const lattice = new Float32Array(latCols * latRows);
+        for (let i = 0; i < lattice.length; i++) lattice[i] = Math.random();
+
+        const sample = (gx, gy) => {
+            const gx0 = Math.floor(gx);
+            const gy0 = Math.floor(gy);
+            const x0 = Math.min(latCols - 1, Math.max(0, gx0));
+            const y0 = Math.min(latRows - 1, Math.max(0, gy0));
+            const x1 = Math.min(latCols - 1, x0 + 1);
+            const y1 = Math.min(latRows - 1, y0 + 1);
+            const fx = gx - gx0;
+            const fy = gy - gy0;
+            const top = lattice[y0 * latCols + x0] * (1 - fx) + lattice[y0 * latCols + x1] * fx;
+            const bottom = lattice[y1 * latCols + x0] * (1 - fx) + lattice[y1 * latCols + x1] * fx;
+            return top * (1 - fy) + bottom * fy;
+        };
+
+        const field = new Float32Array(cols * rows);
+        let min = Infinity;
+        let max = -Infinity;
+        for (let row = 0; row < rows; row++) {
+            for (let col = 0; col < cols; col++) {
+                const distance = Math.hypot(
+                    col * CELL + CELL / 2 - ox,
+                    row * CELL + CELL / 2 - oy
+                ) / farthest;
+                const value = distance * 0.62 +
+                    sample(col / grain + 0.5, row / grain + 0.5) * 0.27 +
+                    Math.random() * 0.15;
+                field[row * cols + col] = value;
+                if (value < min) min = value;
+                if (value > max) max = value;
+            }
+        }
+        const span = max - min || 1;
+        for (let i = 0; i < field.length; i++) field[i] = (field[i] - min) / span;
+        return { cols, rows, field };
+    };
+
+    const wipeClip = (state, progress, width, height) => {
+        const { cols, rows, field } = state;
+        const parts = [];
+        for (let row = 0; row < rows; row++) {
+            const y = row * CELL;
+            const cellHeight = Math.min(CELL, height - y);
+            if (cellHeight <= 0) break;
+            let col = 0;
+            while (col < cols) {
+                if (field[row * cols + col] > progress) {
+                    col++;
+                    continue;
+                }
+                const start = col;
+                while (col < cols && field[row * cols + col] <= progress) col++;
+                const x = start * CELL;
+                const run = Math.min(col * CELL, width) - x;
+                if (run <= 0) continue;
+                parts.push('M' + x + ' ' + y + 'h' + run + 'v' + cellHeight + 'h-' + run + 'Z');
+            }
+        }
+        return parts.length ? 'path("' + parts.join('') + '")' : EMPTY_CLIP;
+    };
+
+    const playViewWipe = (next, rect) => {
+        const ox = rect.left + rect.width / 2;
+        const oy = rect.top + rect.height / 2;
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        const state = buildField(ox, oy, width, height);
+
+        wiping = true;
+        root.style.setProperty('--wipe-clip', EMPTY_CLIP);
+
+        let timer = 0;
+        let stopped = false;
+        const stop = () => {
+            if (stopped) return;
+            stopped = true;
+            clearInterval(timer);
+            clearTimeout(guard);
+            root.style.removeProperty('--wipe-clip');
+            wiping = false;
+            /* If the transition never started (capture stalled), make sure the
+               theme the person asked for is actually applied. */
+            if (root.getAttribute('data-theme') !== next) apply(next, true);
+        };
+        /* Never leave the new theme clipped behind an empty mask, even if the
+           snapshot capture stalls or the tab is backgrounded mid-wipe. */
+        const guard = setTimeout(stop, WIPE_MS + 1600);
+
+        const transition = document.startViewTransition(() => apply(next, true));
+        transition.ready.then(() => {
+            const startedAt = performance.now();
+            timer = setInterval(() => {
+                const progress = Math.min(1, (performance.now() - startedAt) / WIPE_MS);
+                if (progress >= 1) {
+                    stop();
+                    return;
+                }
+                root.style.setProperty('--wipe-clip', wipeClip(state, progress, width, height));
+            }, 16);
+        }).catch(stop);
+
+        transition.finished.finally(stop);
+    };
+
+    const supportsViewTransition = () => typeof document.startViewTransition === 'function';
+
     const saved = read();
     const initial = saved || 'light';
     root.setAttribute('data-theme', initial);
@@ -51,7 +184,26 @@
         const button = document.getElementById('themeToggle');
         if (button) {
             button.addEventListener('click', () => {
-                const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                const current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                const next = current === 'dark' ? 'light' : 'dark';
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    apply(next, true);
+                    return;
+                }
+                if (wiping) return;
+
+                const rect = button.getBoundingClientRect();
+                if (supportsViewTransition()) {
+                    try {
+                        playViewWipe(next, rect);
+                    } catch (error) {
+                        root.style.removeProperty('--wipe-clip');
+                        wiping = false;
+                        apply(next, true);
+                    }
+                    return;
+                }
+
                 apply(next, true);
             });
         }

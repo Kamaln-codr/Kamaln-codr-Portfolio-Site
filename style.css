@@ -219,6 +219,23 @@ section { scroll-margin-top: 96px; }
     text-transform: uppercase;
 }
 
+/* View-transition pixel wipe: the outgoing page stays a real snapshot and
+   the incoming theme is revealed through a dithered pixel clip. */
+::view-transition-old(root) {
+    animation: none;
+}
+::view-transition-new(root) {
+    animation: theme-wipe-hold 1000ms linear both;
+    clip-path: var(--wipe-clip, none);
+}
+::view-transition-image-pair(root) {
+    isolation: auto;
+}
+@keyframes theme-wipe-hold {
+    from { opacity: 1; }
+    to { opacity: 1; }
+}
+
 .burger {
     display: none;
     flex-direction: column;
