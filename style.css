@@ -737,10 +737,10 @@ section { scroll-margin-top: 96px; }
 }
 .gh-month {
     flex: 1;
-    font-family: var(--font-pixel-2);
-    font-size: .62rem;
+    font-family: var(--font-body);
+    font-size: .68rem;
     font-weight: 700;
-    letter-spacing: .12em;
+    letter-spacing: .1em;
     color: var(--solid-cream);
 }
 .gh-month-btn {

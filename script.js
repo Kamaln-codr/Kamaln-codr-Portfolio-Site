@@ -137,7 +137,7 @@ function contributionDateLabel(year, month, day) {
 }
 
 function contributionWeekdayLabels() {
-    return ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+    return ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 }
 
 function contributionEntry(days, year, month, day) {
