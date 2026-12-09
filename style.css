@@ -792,11 +792,17 @@ section { scroll-margin-top: 96px; }
     border: 0;
     color: var(--gh-muted);
     font-family: var(--font-pixel-2);
-    font-size: .58rem;
+    font-size: .72rem;
     font-weight: 700;
     letter-spacing: .06em;
     text-align: left;
     cursor: pointer;
+}
+.gh-month-option-year {
+    font-family: var(--font-body);
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .02em;
 }
 .gh-month-option[aria-current="true"] { color: var(--pink); }
 .gh-month-option:hover,
@@ -847,9 +853,9 @@ section { scroll-margin-top: 96px; }
 .gh-day-num {
     position: relative;
     z-index: 1;
-    font-family: var(--font-pixel-2);
-    font-size: .46rem;
-    font-weight: 700;
+    font-family: var(--font-body);
+    font-size: .5rem;
+    font-weight: 600;
     line-height: 1;
     color: var(--gh-muted);
 }

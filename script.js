@@ -377,7 +377,13 @@ function buildContributionMenu() {
 
         const name = document.createElement('span');
         name.className = 'gh-month-option-name';
-        name.textContent = contributionShortName(year, month);
+        const label = contributionShortName(year, month);
+        const split = label.lastIndexOf(' ');
+        name.append(document.createTextNode(label.slice(0, split + 1)));
+        const yearLabel = document.createElement('span');
+        yearLabel.className = 'gh-month-option-year';
+        yearLabel.textContent = label.slice(split + 1);
+        name.append(yearLabel);
 
         const count = document.createElement('span');
         count.className = 'gh-month-option-count';
