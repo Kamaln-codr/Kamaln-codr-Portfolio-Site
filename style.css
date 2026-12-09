@@ -932,6 +932,11 @@ section { scroll-margin-top: 96px; }
     line-height: 1.35;
     letter-spacing: .05em;
 }
+.gh-tip-num {
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: .01em;
+}
 .gh-tip-count {
     display: block;
     margin-top: 3px;

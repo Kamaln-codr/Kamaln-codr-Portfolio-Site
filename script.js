@@ -12,6 +12,23 @@ function upperLabel(value) {
     return value.toLocaleUpperCase(LOCALE);
 }
 
+/* Wrap digits in a span so the date tooltip can draw numbers in the body font. */
+function numberParts(value) {
+    const fragment = document.createDocumentFragment();
+    value.split(/(\d+)/).forEach(part => {
+        if (!part) return;
+        if (/^\d+$/.test(part)) {
+            const num = document.createElement('span');
+            num.className = 'gh-tip-num';
+            num.textContent = part;
+            fragment.append(num);
+        } else {
+            fragment.append(document.createTextNode(part));
+        }
+    });
+    return fragment;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initAvatar();
     initContributions();
@@ -276,9 +293,10 @@ function buildContributionLine(days, year, month, summary) {
 
         const entry = entries[index];
         const date = new Date(year, month, index + 1);
-        tipDate.textContent = upperLabel(date.toLocaleDateString(LOCALE, {
+        tipDate.textContent = '';
+        tipDate.append(numberParts(upperLabel(date.toLocaleDateString(LOCALE, {
             weekday: 'long', month: 'short', day: 'numeric', year: 'numeric'
-        }));
+        }))));
         tipCount.textContent = entry.count + ' ' +
             pluralWord(entry.count, 'contribution', 'contributions');
 
