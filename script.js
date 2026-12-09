@@ -1,6 +1,17 @@
 /* Pixel portfolio - shared behaviour */
 document.documentElement.classList.add('js');
 
+/* ---------- Text helpers ---------- */
+const LOCALE = 'en-IN';
+
+function pluralWord(count, one, many) {
+    return count === 1 ? one : many;
+}
+
+function upperLabel(value) {
+    return value.toLocaleUpperCase(LOCALE);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initAvatar();
     initContributions();
@@ -89,21 +100,27 @@ function contributionMonthKey(year, month) {
 }
 
 function contributionMonthName(year, month) {
-    return new Date(year, month, 1).toLocaleDateString('en-US', {
+    const date = new Date(year, month, 1);
+    return upperLabel(date.toLocaleDateString(LOCALE, {
         month: 'long'
-    }).toUpperCase() + ' ' + year;
+    }) + ' ' + year);
 }
 
 function contributionShortName(year, month) {
-    return new Date(year, month, 1).toLocaleDateString('en-US', {
+    const date = new Date(year, month, 1);
+    return upperLabel(date.toLocaleDateString(LOCALE, {
         month: 'short'
-    }).toUpperCase() + ' ' + year;
+    }).replace(/\.$/, '') + ' ' + year);
 }
 
 function contributionDateLabel(year, month, day) {
-    return new Date(year, month, day).toLocaleDateString('en-US', {
+    return new Date(year, month, day).toLocaleDateString(LOCALE, {
         month: 'short', day: 'numeric', year: 'numeric'
     });
+}
+
+function contributionWeekdayLabels() {
+    return ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
 }
 
 function contributionEntry(days, year, month, day) {
@@ -135,7 +152,7 @@ function buildContributionBlocks(days, year, month, summary) {
     const weekdays = document.createElement('div');
     weekdays.className = 'gh-weekdays';
     weekdays.setAttribute('aria-hidden', 'true');
-    ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].forEach(name => {
+    contributionWeekdayLabels().forEach(name => {
         const dayName = document.createElement('span');
         dayName.textContent = name;
         weekdays.append(dayName);
@@ -154,7 +171,8 @@ function buildContributionBlocks(days, year, month, summary) {
         cell.setAttribute('aria-hidden', 'true');
         cell.title = entry.count === 0
             ? 'No contributions on ' + dateLabel
-            : entry.count + (entry.count === 1 ? ' contribution' : ' contributions') +
+            : entry.count + ' ' +
+                pluralWord(entry.count, 'contribution', 'contributions') +
                 ' on ' + dateLabel;
         if (day === 1 && firstWeekday > 0) {
             cell.style.gridColumnStart = String(firstWeekday + 1);
@@ -258,11 +276,11 @@ function buildContributionLine(days, year, month, summary) {
 
         const entry = entries[index];
         const date = new Date(year, month, index + 1);
-        tipDate.textContent = date.toLocaleDateString('en-US', {
+        tipDate.textContent = upperLabel(date.toLocaleDateString(LOCALE, {
             weekday: 'long', month: 'short', day: 'numeric', year: 'numeric'
-        }).toUpperCase();
-        tipCount.textContent = entry.count +
-            (entry.count === 1 ? ' contribution' : ' contributions');
+        }));
+        tipCount.textContent = entry.count + ' ' +
+            pluralWord(entry.count, 'contribution', 'contributions');
 
         dots[index].classList.add('is-hover');
         tooltip.hidden = false;
@@ -347,6 +365,7 @@ function buildContributionMenu() {
 
     const state = contributionState;
     menu.textContent = '';
+    menu.setAttribute('aria-label', 'Contribution months');
 
     state.months.forEach(({ year, month }) => {
         const summary = contributionMonthSummary(state.days, year, month);
@@ -366,7 +385,8 @@ function buildContributionMenu() {
 
         const hidden = document.createElement('span');
         hidden.className = 'sr-only';
-        hidden.textContent = ' contributions';
+        hidden.textContent = ' ' +
+            pluralWord(summary.total, 'contribution', 'contributions');
         count.append(hidden);
 
         option.append(name, count);
@@ -406,14 +426,19 @@ function renderContributionCard() {
             : 'contributions in ' + contributionShortName(year, month);
     }
     if (activeEl) activeEl.textContent = String(summary.activeDays);
+    const activeLabel = document.getElementById('ghActiveLabel');
+    if (activeLabel) {
+        activeLabel.textContent = pluralWord(summary.activeDays, 'active day', 'active days');
+    }
     if (monthEl) monthEl.textContent = monthTitle;
 
     const modeName = state.mode === 'graph' ? 'line graph' : 'block chart';
     chart.setAttribute('aria-label',
-        'GitHub contribution ' + modeName + ' for ' + monthTitle + ': ' +
-        summary.total + (summary.total === 1 ? ' contribution' : ' contributions') +
-        ' across ' + summary.activeDays +
-        (summary.activeDays === 1 ? ' active day.' : ' active days.'));
+        'GitHub contribution activity (' + modeName + ') for ' + monthTitle + ': ' +
+        summary.total + ' ' +
+        pluralWord(summary.total, 'contribution', 'contributions') +
+        ' across ' + summary.activeDays + ' ' +
+        pluralWord(summary.activeDays, 'active day', 'active days') + '.');
 
     chart.textContent = '';
     chart.append(state.mode === 'graph'
@@ -937,6 +962,7 @@ function initTour() {
         const step = steps[index];
         const el = document.querySelector(step.sel);
         if (!el) return;
+        tour.step = index;
         stepEl.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(steps.length).padStart(2, '0');
         titleEl.textContent = step.title;
         textEl.textContent = step.text;
@@ -1007,7 +1033,7 @@ function initTour() {
         bubble.style.opacity = '0';
         document.body.classList.remove('tour-on');
         btn.setAttribute('aria-pressed', 'false');
-        showToast(completed ? 'Tour complete. ✦' : 'Tour closed.');
+        showToast(completed ? 'Tour complete. \u2726' : 'Tour closed.');
     }
 
     let relayoutRaf = 0;
