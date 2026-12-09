@@ -48,9 +48,32 @@
        beneath the toggle; coarse noise keeps it blotchy instead of forming
        clean rings, and the real page (not a flat fill) is revealed. */
     const WIPE_MS = 1000;
-    const CELL = 16;
+    const CELL = 20;
     const EMPTY_CLIP = 'polygon(0px 0px, 0px 0px, 0px 0px)';
     let wiping = false;
+
+    /* The wipe runs on ::view-transition-new(root). Driving it through a custom
+       property on <html> invalidates style for the whole page every frame, so
+       update a single CSS rule that only matches the transition layer. */
+    let clipRule = null;
+    const ensureClipRule = () => {
+        if (clipRule) return clipRule;
+        if (!('adoptedStyleSheets' in document) || typeof CSSStyleSheet !== 'function') {
+            return null;
+        }
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync('::view-transition-new(root) { clip-path: none; }');
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+        clipRule = sheet.cssRules[0];
+        return clipRule;
+    };
+
+    const setClip = value => {
+        const rule = ensureClipRule();
+        if (!rule) return false;
+        rule.style.clipPath = value;
+        return true;
+    };
 
     const buildField = (ox, oy, width, height) => {
         const cols = Math.ceil(width / CELL);
@@ -108,11 +131,13 @@
 
     const wipeClip = (state, progress, width, height) => {
         const { cols, rows, field } = state;
-        const parts = [];
+        const rects = [];
+        let open = new Map();
+
+        /* Merge equal runs between neighbouring rows into taller rectangles,
+           which keeps the clip path tiny and cheap to rasterise per frame. */
         for (let row = 0; row < rows; row++) {
-            const y = row * CELL;
-            const cellHeight = Math.min(CELL, height - y);
-            if (cellHeight <= 0) break;
+            const next = new Map();
             let col = 0;
             while (col < cols) {
                 if (field[row * cols + col] > progress) {
@@ -121,10 +146,30 @@
                 }
                 const start = col;
                 while (col < cols && field[row * cols + col] <= progress) col++;
-                const x = start * CELL;
-                const run = Math.min(col * CELL, width) - x;
-                if (run <= 0) continue;
-                parts.push('M' + x + ' ' + y + 'h' + run + 'v' + cellHeight + 'h-' + run + 'Z');
+                const key = start + ':' + col;
+                const matched = open.get(key);
+                if (matched) {
+                    matched.h++;
+                    next.set(key, matched);
+                } else {
+                    const rect = { start, end: col, row, h: 1 };
+                    rects.push(rect);
+                    next.set(key, rect);
+                }
+            }
+            open = next;
+        }
+
+        if (!rects.length) return EMPTY_CLIP;
+        const parts = [];
+        for (let i = 0; i < rects.length; i++) {
+            const rect = rects[i];
+            const x = rect.start * CELL;
+            const y = rect.row * CELL;
+            const w = Math.min(rect.end * CELL, width) - x;
+            const h = Math.min(rect.h * CELL, height - y);
+            if (w > 0 && h > 0) {
+                parts.push('M' + x + ' ' + y + 'h' + w + 'v' + h + 'h-' + w + 'Z');
             }
         }
         return parts.length ? 'path("' + parts.join('') + '")' : EMPTY_CLIP;
@@ -137,17 +182,18 @@
         const height = window.innerHeight;
         const state = buildField(ox, oy, width, height);
 
-        wiping = true;
-        root.style.setProperty('--wipe-clip', EMPTY_CLIP);
+        if (!setClip(EMPTY_CLIP)) return false;
 
-        let timer = 0;
+        wiping = true;
+
+        let raf = 0;
         let stopped = false;
         const stop = () => {
             if (stopped) return;
             stopped = true;
-            clearInterval(timer);
+            cancelAnimationFrame(raf);
             clearTimeout(guard);
-            root.style.removeProperty('--wipe-clip');
+            setClip('none');
             wiping = false;
             /* If the transition never started (capture stalled), make sure the
                theme the person asked for is actually applied. */
@@ -160,17 +206,21 @@
         const transition = document.startViewTransition(() => apply(next, true));
         transition.ready.then(() => {
             const startedAt = performance.now();
-            timer = setInterval(() => {
+            const frame = () => {
+                if (stopped) return;
                 const progress = Math.min(1, (performance.now() - startedAt) / WIPE_MS);
                 if (progress >= 1) {
                     stop();
                     return;
                 }
-                root.style.setProperty('--wipe-clip', wipeClip(state, progress, width, height));
-            }, 16);
+                setClip(wipeClip(state, progress, width, height));
+                raf = requestAnimationFrame(frame);
+            };
+            raf = requestAnimationFrame(frame);
         }).catch(stop);
 
         transition.finished.finally(stop);
+        return true;
     };
 
     const supportsViewTransition = () => typeof document.startViewTransition === 'function';
@@ -181,6 +231,9 @@
     syncMeta(initial);
 
     document.addEventListener('DOMContentLoaded', () => {
+        /* Create the clip rule up front so the first toggle does not pay for
+           inserting a stylesheet mid-click. */
+        ensureClipRule();
         const button = document.getElementById('themeToggle');
         if (button) {
             button.addEventListener('click', () => {
@@ -195,13 +248,11 @@
                 const rect = button.getBoundingClientRect();
                 if (supportsViewTransition()) {
                     try {
-                        playViewWipe(next, rect);
+                        if (playViewWipe(next, rect)) return;
                     } catch (error) {
-                        root.style.removeProperty('--wipe-clip');
-                        wiping = false;
-                        apply(next, true);
+                        /* Fall through to an instant switch. */
                     }
-                    return;
+                    wiping = false;
                 }
 
                 apply(next, true);

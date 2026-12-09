@@ -226,7 +226,6 @@ section { scroll-margin-top: 96px; }
 }
 ::view-transition-new(root) {
     animation: theme-wipe-hold 1000ms linear both;
-    clip-path: var(--wipe-clip, none);
 }
 ::view-transition-image-pair(root) {
     isolation: auto;
