@@ -50,7 +50,9 @@
     const WIPE_MS = 1000;
     const CELL = 20;
     const EMPTY_CLIP = 'polygon(0px 0px, 0px 0px, 0px 0px)';
-    let wiping = false;
+    /* The live wipe, if any. Another click while it runs reverses the same
+       dissolve in place instead of being ignored. */
+    let activeWipe = null;
 
     /* The wipe runs on ::view-transition-new(root). Driving it through a custom
        property on <html> invalidates style for the whole page every frame, so
@@ -176,50 +178,130 @@
     };
 
     const playViewWipe = (next, rect) => {
+        if (!ensureClipRule()) return false;
+
+        const applied = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const from = applied === next ? (next === 'dark' ? 'light' : 'dark') : applied;
         const ox = rect.left + rect.width / 2;
         const oy = rect.top + rect.height / 2;
         const width = window.innerWidth;
         const height = window.innerHeight;
         const state = buildField(ox, oy, width, height);
 
-        if (!setClip(EMPTY_CLIP)) return false;
-
-        wiping = true;
-
         let raf = 0;
-        let stopped = false;
-        const stop = () => {
-            if (stopped) return;
-            stopped = true;
+        let guard = 0;
+        let transition = null;
+
+        const handle = {
+            next: next,
+            from: from,
+            /* Which theme the person is currently choosing. A click toggles it. */
+            target: next,
+            state: state,
+            width: width,
+            height: height,
+            dir: 1,
+            base: 0,
+            startedAt: performance.now(),
+            stopped: false
+        };
+
+        const settle = theme => {
+            if (handle.stopped) return;
+            handle.stopped = true;
+            cancelAnimationFrame(raf);
+            clearTimeout(guard);
+            /* Put the chosen theme behind the snapshot before dropping it, so
+               the page never flashes the wrong colours at the end. */
+            if (root.getAttribute('data-theme') !== theme) apply(theme, true);
+            setClip('none');
+            if (activeWipe === handle) activeWipe = null;
+            if (transition) {
+                try {
+                    transition.skipTransition();
+                } catch (error) {
+                    /* Transition already finished. */
+                }
+            }
+        };
+
+        handle.finish = () => settle(handle.dir > 0 ? handle.next : handle.from);
+        handle.abort = () => {
+            if (handle.stopped) return;
+            handle.stopped = true;
             cancelAnimationFrame(raf);
             clearTimeout(guard);
             setClip('none');
-            wiping = false;
-            /* If the transition never started (capture stalled), make sure the
-               theme the person asked for is actually applied. */
-            if (root.getAttribute('data-theme') !== next) apply(next, true);
+            if (activeWipe === handle) activeWipe = null;
+            if (transition) {
+                try {
+                    transition.skipTransition();
+                } catch (error) {
+                    /* Transition already finished. */
+                }
+            }
         };
-        /* Never leave the new theme clipped behind an empty mask, even if the
-           snapshot capture stalls or the tab is backgrounded mid-wipe. */
-        const guard = setTimeout(stop, WIPE_MS + 1600);
 
-        const transition = document.startViewTransition(() => apply(next, true));
+        /* Reverse the dissolve from wherever it currently is. The snapshot
+           layers stay loaded, so this is instant and costs no new capture. */
+        handle.flip = () => {
+            if (handle.stopped) return;
+            const now = performance.now();
+            const progress = Math.min(1, Math.max(0,
+                handle.base + handle.dir * (now - handle.startedAt) / WIPE_MS));
+            handle.dir = -handle.dir;
+            handle.base = progress;
+            handle.startedAt = now;
+            handle.target = handle.dir > 0 ? handle.next : handle.from;
+            /* Keep the safety net alive while the person keeps toggling. */
+            clearTimeout(guard);
+            guard = setTimeout(handle.finish, WIPE_MS * 2 + 1600);
+            if (handle.dir < 0 && progress <= 0) {
+                settle(handle.from);
+                return;
+            }
+            setClip(wipeClip(state, progress, width, height));
+        };
+
+        activeWipe = handle;
+        setClip(EMPTY_CLIP);
+        /* Safety net: if the snapshot capture stalls or the tab sleeps, settle
+           on the currently chosen theme instead of leaving a clipped page. */
+        guard = setTimeout(handle.finish, WIPE_MS * 2 + 1600);
+
+        try {
+            transition = document.startViewTransition(() => {
+                /* If the wipe was reversed away or aborted before capture,
+                   leave the theme alone so the next choice wins. */
+                if (!handle.stopped) apply(next, true);
+            });
+        } catch (error) {
+            settle(next);
+            return false;
+        }
+
         transition.ready.then(() => {
-            const startedAt = performance.now();
+            handle.base = 0;
+            handle.startedAt = performance.now();
             const frame = () => {
-                if (stopped) return;
-                const progress = Math.min(1, (performance.now() - startedAt) / WIPE_MS);
-                if (progress >= 1) {
-                    stop();
+                if (handle.stopped) return;
+                const progress = handle.base +
+                    handle.dir * (performance.now() - handle.startedAt) / WIPE_MS;
+                if (handle.dir > 0 && progress >= 1) {
+                    settle(handle.next);
                     return;
                 }
-                setClip(wipeClip(state, progress, width, height));
+                if (handle.dir < 0 && progress <= 0) {
+                    settle(handle.from);
+                    return;
+                }
+                setClip(wipeClip(state, Math.min(1, Math.max(0, progress)), width, height));
                 raf = requestAnimationFrame(frame);
             };
             raf = requestAnimationFrame(frame);
-        }).catch(stop);
+        }).catch(handle.finish);
 
-        transition.finished.finally(stop);
+        transition.finished.finally(handle.finish);
         return true;
     };
 
@@ -237,13 +319,22 @@
         const button = document.getElementById('themeToggle');
         if (button) {
             button.addEventListener('click', () => {
-                const current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-                const next = current === 'dark' ? 'light' : 'dark';
+                const applied = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                /* While a wipe is running the applied theme is already the
+                   wipe's target, so base the next choice on that target. */
+                const base = activeWipe ? activeWipe.target : applied;
+                const next = base === 'dark' ? 'light' : 'dark';
+
                 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    if (activeWipe) activeWipe.abort();
                     apply(next, true);
                     return;
                 }
-                if (wiping) return;
+
+                if (activeWipe) {
+                    activeWipe.flip();
+                    return;
+                }
 
                 const rect = button.getBoundingClientRect();
                 if (supportsViewTransition()) {
@@ -252,7 +343,7 @@
                     } catch (error) {
                         /* Fall through to an instant switch. */
                     }
-                    wiping = false;
+                    if (activeWipe) activeWipe.abort();
                 }
 
                 apply(next, true);
