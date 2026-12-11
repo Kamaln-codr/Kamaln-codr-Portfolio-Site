@@ -229,7 +229,7 @@ section { scroll-margin-top: 96px; }
 ::view-transition-old(root),
 ::view-transition-new(root) {
     /* Keep the page clickable while the dissolve runs, so another click can
-       immediately start the next wipe. */
+       immediately queue the next ripple. */
     pointer-events: none;
 }
 ::view-transition-old(root) {

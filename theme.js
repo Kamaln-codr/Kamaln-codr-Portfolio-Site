@@ -50,8 +50,8 @@
     const WIPE_MS = 1000;
     const CELL = 20;
     const EMPTY_CLIP = 'polygon(0px 0px, 0px 0px, 0px 0px)';
-    /* The live wipe, if any. Another click while it runs finishes it and starts
-       a fresh dissolve, so the ripple always spreads forward from the button. */
+    /* The live wipe, if any. Clicks during it queue the next ripple instead of
+       interrupting this one, so the dissolve only ever moves forward. */
     let activeWipe = null;
 
     /* The wipe runs on ::view-transition-new(root). Driving it through a custom
@@ -189,10 +189,16 @@
         let raf = 0;
         let guard = 0;
         let transition = null;
+        let startedAt = 0;
+        let duration = WIPE_MS;
 
         const handle = {
-            /* Theme this wipe is heading to; a click toggles from it. */
+            /* Theme the wipe started from, restored if the ripple is undone. */
+            source: root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
+            /* Theme this wipe is heading to; clicks toggle it. */
             target: next,
+            /* Theme queued by a click while this ripple runs, if any. */
+            pending: null,
             stopped: false
         };
 
@@ -213,6 +219,31 @@
                     /* Transition already finished. */
                 }
             }
+
+            /* Follow with the ripple queued by clicks during this dissolve. */
+            const pending = handle.pending;
+            if (pending && pending !== theme) {
+                const button = document.getElementById('themeToggle');
+                const origin = button ? button.getBoundingClientRect() : rect;
+                requestAnimationFrame(() => {
+                    if (activeWipe) return;
+                    const applied = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                    if (applied === pending) return;
+                    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        apply(pending, true);
+                        return;
+                    }
+                    if (supportsViewTransition()) {
+                        try {
+                            if (playViewWipe(pending, origin)) return;
+                        } catch (error) {
+                            /* Fall through to an instant switch. */
+                        }
+                        if (activeWipe) activeWipe.abort();
+                    }
+                    apply(pending, true);
+                });
+            }
         };
 
         handle.finish = () => settle(handle.target);
@@ -221,7 +252,7 @@
             handle.stopped = true;
             cancelAnimationFrame(raf);
             clearTimeout(guard);
-            setClip('none');
+            setClip(EMPTY_CLIP);
             if (activeWipe === handle) activeWipe = null;
             if (transition) {
                 try {
@@ -229,6 +260,45 @@
                 } catch (error) {
                     /* Transition already finished. */
                 }
+            }
+        };
+
+        /* Undo the dissolve: snap back to the theme it started from. The new
+           snapshot is clipped away before the transition is dropped, so the
+           opposite theme never flashes on screen. */
+        handle.cancel = () => {
+            if (handle.stopped) return;
+            handle.stopped = true;
+            cancelAnimationFrame(raf);
+            clearTimeout(guard);
+            if (root.getAttribute('data-theme') !== handle.source) apply(handle.source, true);
+            setClip(EMPTY_CLIP);
+            if (activeWipe === handle) activeWipe = null;
+            if (transition) {
+                try {
+                    transition.skipTransition();
+                } catch (error) {
+                    /* Transition already finished. */
+                }
+            }
+        };
+
+        /* A click during the ripple: if it has barely started, cancel it before
+           any pixels show; otherwise queue the next choice and let this ripple
+           finish forward first. */
+        handle.queue = () => {
+            if (handle.stopped) return;
+            const progress = startedAt ? Math.min(1, (performance.now() - startedAt) / duration) : 0;
+            if (progress < 0.02) {
+                handle.cancel();
+                return;
+            }
+            handle.pending = (handle.pending ?? handle.target) === 'dark' ? 'light' : 'dark';
+            /* Shorten what is left so the queued ripple starts promptly. */
+            if (startedAt) {
+                const now = performance.now();
+                duration = 300;
+                startedAt = now - progress * duration;
             }
         };
 
@@ -250,10 +320,10 @@
         }
 
         transition.ready.then(() => {
-            const startedAt = performance.now();
+            startedAt = performance.now();
             const frame = () => {
                 if (handle.stopped) return;
-                const progress = (performance.now() - startedAt) / WIPE_MS;
+                const progress = (performance.now() - startedAt) / duration;
                 if (progress >= 1) {
                     settle(next);
                     return;
@@ -282,15 +352,15 @@
         const button = document.getElementById('themeToggle');
         if (button) {
             const toggleTheme = () => {
-                const applied = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-                /* A running wipe has already committed its target theme, so base
-                   the next choice on that target. */
-                const base = activeWipe ? activeWipe.target : applied;
-                const next = base === 'dark' ? 'light' : 'dark';
+                /* While a ripple runs, queue the next choice so each click gets
+                   its own forward ripple instead of flashing the other theme. */
+                if (activeWipe) {
+                    activeWipe.queue();
+                    return;
+                }
 
-                /* Finish the running dissolve and start a fresh one from the
-                   button, so the ripple always spreads forward, never back. */
-                if (activeWipe) activeWipe.abort();
+                const applied = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                const next = applied === 'dark' ? 'light' : 'dark';
 
                 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                     apply(next, true);
@@ -313,12 +383,14 @@
             button.addEventListener('click', toggleTheme);
 
             /* While a view transition covers the page, hit testing resolves to
-               <html>, so a click on the toggle never reaches the button. Route
-               clicks inside the button's box back to the toggle so people can
-               change theme again mid-dissolve. */
+               <html> even though the page is pointer-transparent, so a click on
+               the toggle never reaches the button. Route clicks inside the
+               button's box back to the toggle so people can change theme again
+               mid-dissolve. The target check keeps this from firing for normal
+               clicks anywhere else on the page. */
             document.addEventListener('click', event => {
-                if (!activeWipe) return;
                 if (event.target instanceof Node && button.contains(event.target)) return;
+                if (event.target !== document.documentElement && event.target !== document.body) return;
                 const rect = button.getBoundingClientRect();
                 if (event.clientX < rect.left - 4 || event.clientX > rect.right + 4) return;
                 if (event.clientY < rect.top - 4 || event.clientY > rect.bottom + 4) return;
