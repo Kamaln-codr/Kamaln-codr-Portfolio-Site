@@ -318,7 +318,7 @@
         ensureClipRule();
         const button = document.getElementById('themeToggle');
         if (button) {
-            button.addEventListener('click', () => {
+            const toggleTheme = () => {
                 const applied = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
                 /* While a wipe is running the applied theme is already the
                    wipe's target, so base the next choice on that target. */
@@ -347,7 +347,24 @@
                 }
 
                 apply(next, true);
-            });
+            };
+
+            button.addEventListener('click', toggleTheme);
+
+            /* While a view transition covers the page, hit testing resolves to
+               <html>, so a click on the toggle never reaches the button. Route
+               clicks inside the button's box back to the toggle so people can
+               change theme again mid-dissolve. */
+            document.addEventListener('click', event => {
+                if (!activeWipe) return;
+                if (event.target instanceof Node && button.contains(event.target)) return;
+                const rect = button.getBoundingClientRect();
+                if (event.clientX < rect.left - 4 || event.clientX > rect.right + 4) return;
+                if (event.clientY < rect.top - 4 || event.clientY > rect.bottom + 4) return;
+                event.preventDefault();
+                event.stopPropagation();
+                toggleTheme();
+            }, true);
         }
         syncButton(root.getAttribute('data-theme'));
     });
