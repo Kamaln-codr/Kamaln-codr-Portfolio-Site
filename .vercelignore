@@ -4,6 +4,8 @@ _backup-old-site/
 .git/
 .gitignore
 .vercelignore
+.vercel/
+node_modules/
 *.log
 .env
 .env.*

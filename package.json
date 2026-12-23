@@ -1,0 +1,12 @@
+{
+  "name": "kamal-portfolio-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@vercel/functions": "^4.0.7"
+  }
+}

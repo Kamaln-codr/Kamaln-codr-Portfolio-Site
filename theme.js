@@ -14,7 +14,11 @@
 
     const syncMeta = theme => {
         const tag = document.querySelector('meta[name="theme-color"]');
-        if (tag) tag.setAttribute('content', theme === 'dark' ? '#160a18' : '#22031f');
+        if (!tag) return;
+        const meta = window.KT_SITE && window.KT_SITE.theme && window.KT_SITE.theme.meta;
+        const fallback = theme === 'dark' ? '#160a18' : '#22031f';
+        const color = meta && typeof meta[theme] === 'string' ? meta[theme] : fallback;
+        tag.setAttribute('content', color);
     };
 
     const syncSwitch = theme => {

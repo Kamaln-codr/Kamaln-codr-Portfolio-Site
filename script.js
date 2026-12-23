@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function initAvatar() {
     const canvases = document.querySelectorAll('.avatar-canvas');
     if (!canvases.length) return;
-    const src = 'avatar.png';
+    const src = (window.KT_SITE && window.KT_SITE.images && window.KT_SITE.images.avatar) || 'avatar.png';
     const img = new Image();
     img.decoding = 'async';
     img.onload = () => {
@@ -587,9 +587,9 @@ const CAT_ART = [
 ];
 
 const CATS = {
-    cat1: { B: '#fffc31', O: '#22031f', K: '#22031f', P: '#ff1d15', W: '#f7edf0' },
-    cat2: { B: '#3ec300', O: '#22031f', K: '#22031f', P: '#fffc31', W: '#f7edf0' },
-    cat3: { B: '#ff1d15', O: '#22031f', K: '#22031f', P: '#fffc31', W: '#f7edf0' }
+    cat1: { B: 'var(--pink)', O: 'var(--solid-ink)', K: 'var(--solid-ink)', P: 'var(--blue)', W: 'var(--solid-cream)' },
+    cat2: { B: 'var(--mint)', O: 'var(--solid-ink)', K: 'var(--solid-ink)', P: 'var(--pink)', W: 'var(--solid-cream)' },
+    cat3: { B: 'var(--blue)', O: 'var(--solid-ink)', K: 'var(--solid-ink)', P: 'var(--pink)', W: 'var(--solid-cream)' }
 };
 
 function initSprites() {
@@ -607,7 +607,7 @@ function initSprites() {
                 r.setAttribute('y', y);
                 r.setAttribute('width', '1');
                 r.setAttribute('height', '1');
-                r.setAttribute('fill', palette[ch] || '#22031f');
+                r.style.fill = palette[ch] || 'var(--solid-ink)';
                 svg.appendChild(r);
             });
         });

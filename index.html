@@ -24,6 +24,9 @@
     <link rel="preload" href="fonts/silkscreen-400-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="fonts.css">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="content/published.css">
+    <script src="content/site-data.js"></script>
+    <script src="content-loader.js"></script>
     <script src="theme.js"></script>
     <script type="application/ld+json">
     {
@@ -66,30 +69,30 @@
     }
     </script>
 </head>
-<body>
-    <a class="skip-link" href="#main">Skip to content</a>
+<body data-page="home">
+    <a class="skip-link" href="#main" data-edit="nav.skipLink">Skip to content</a>
 
     <header class="navbar" id="navbar">
         <div class="nav-wrap">
             <a class="brand" href="index.html" aria-label="Kamalnayan Thakur home">
                 <span class="avatar-box"><canvas class="avatar-canvas" width="128" height="128" aria-hidden="true"></canvas></span>
                 <span class="brand-text">
-                    <span class="brand-top">KAMALNAYAN</span>
-                    <span class="brand-bottom">THAKUR</span>
+                    <span class="brand-top" data-edit="nav.brandTop">KAMALNAYAN</span>
+                    <span class="brand-bottom" data-edit="nav.brandBottom">THAKUR</span>
                 </span>
             </a>
 
             <nav class="nav-links" id="navLinks" aria-label="Primary">
-                <a class="nav-link active" href="#home">Home</a>
-                <a class="nav-link" href="#about">About</a>
-                <a class="nav-link" href="#skills">Skills</a>
-                <a class="nav-link" href="projects.html">Projects</a>
-                <a class="nav-link" href="#contact">Contact</a>
-                <a class="nav-link nav-link-github" href="https://github.com/Kamaln-codr" target="_blank" rel="me noopener noreferrer">GitHub ↗</a>
+                <a class="nav-link active" href="#home" data-edit="nav.home">Home</a>
+                <a class="nav-link" href="#about" data-edit="nav.about">About</a>
+                <a class="nav-link" href="#skills" data-edit="nav.skills">Skills</a>
+                <a class="nav-link" href="projects.html" data-edit="nav.projects">Projects</a>
+                <a class="nav-link" href="#contact" data-edit="nav.contact">Contact</a>
+                <a class="nav-link nav-link-github" href="https://github.com/Kamaln-codr" target="_blank" rel="me noopener noreferrer" data-edit="nav.github">GitHub ↗</a>
             </nav>
 
             <div class="nav-actions">
-                <a class="nav-github" href="https://github.com/Kamaln-codr" target="_blank" rel="me noopener noreferrer">GitHub ↗</a>
+                <a class="nav-github" href="https://github.com/Kamaln-codr" target="_blank" rel="me noopener noreferrer" data-edit="nav.github">GitHub ↗</a>
 
                 <label class="theme-switch" title="Switch to dark theme">
                     <input class="theme-switch-input" id="themeToggle" type="checkbox" role="switch" aria-checked="false" aria-label="Switch to dark theme">
@@ -114,25 +117,25 @@
 
             <div class="hero-side hero-side-left" aria-hidden="true">
                 <span class="side-dot">✦</span>
-                <p>PYTHON<br>DATA<br>AUTOMATION</p>
+                <p data-edit="hero.sideLeft">PYTHON<br>DATA<br>AUTOMATION</p>
             </div>
             <div class="hero-side hero-side-right" aria-hidden="true">
-                <p>BUILDING WITH<br>PYTHON · PANDAS · SQL<br><span>NEXT: AI / ML</span></p>
+                <p data-edit="hero.sideRight">BUILDING WITH<br>PYTHON · PANDAS · SQL<br><span>NEXT: AI / ML</span></p>
                 <span class="side-dot">✦</span>
             </div>
 
             <div class="hero-inner">
-                <p class="hero-kicker">PYTHON DEVELOPER · INDIA · AI/ML ENTHUSIAST</p>
+                <p class="hero-kicker" data-edit="hero.kicker">PYTHON DEVELOPER · INDIA · AI/ML ENTHUSIAST</p>
                 <h1 class="hero-name">
-                    <span class="name-line">KAMALNAYAN</span>
-                    <span class="name-line name-line-2">THAKUR</span>
+                    <span class="name-line" data-edit="hero.nameLine1">KAMALNAYAN</span>
+                    <span class="name-line name-line-2" data-edit="hero.nameLine2">THAKUR</span>
                 </h1>
-                <p class="hero-quote">I LIKE TO BUILD AND <mark>AUTOMATE</mark></p>
-                <p class="hero-sub">Small everyday problem? I turn it into clean, working Python.<br>
+                <p class="hero-quote" data-edit="hero.quote">I LIKE TO BUILD AND <mark>AUTOMATE</mark></p>
+                <p class="hero-sub" data-edit="hero.sub">Small everyday problem? I turn it into clean, working Python.<br>
                     Currently working with <strong>Python, Pandas, NumPy, Matplotlib &amp; MySQL</strong>.</p>
                 <div class="hero-cta">
-                    <button class="btn btn-pink" id="tutorialBtn" type="button">✦ Tutorial <span class="btn-arrow">→</span></button>
-                    <a class="btn btn-ghost" href="projects.html">View Projects ↗</a>
+                    <button class="btn btn-pink" id="tutorialBtn" type="button"><span data-edit="hero.tutorialLabel">✦ Tutorial</span> <span class="btn-arrow">→</span></button>
+                    <a class="btn btn-ghost" href="projects.html" data-edit="hero.projectsLabel">View Projects ↗</a>
                 </div>
             </div>
 
@@ -162,8 +165,8 @@
         <section class="section about" id="about">
             <div class="wrap">
                 <div class="section-head reveal">
-                    <span class="kicker">/ 01 · ABOUT</span>
-                    <h2 class="section-title">A PYTHON DEV WHO<br>LIKES TO <span class="hl">BUILD.</span></h2>
+                    <span class="kicker" data-edit="about.kicker">/ 01 · ABOUT</span>
+                    <h2 class="section-title" data-edit="about.title">A PYTHON DEV WHO<br>LIKES TO <span class="hl">BUILD.</span></h2>
                 </div>
 
                 <div class="about-grid">
@@ -173,16 +176,16 @@
                                 <span class="term-dot td-pink"></span>
                                 <span class="term-dot td-yellow"></span>
                                 <span class="term-dot td-mint"></span>
-                                <span class="term-title" id="ghCardTitle">github@kamaln-codr: ~/contributions</span>
+                                <span class="term-title" id="ghCardTitle" data-edit="about.githubCardTitle">github@kamaln-codr: ~/contributions</span>
                             </div>
                             <div class="gh-body">
                                 <div class="gh-head">
                                     <div>
-                                        <span class="gh-kicker">GITHUB ACTIVITY</span>
+                                        <span class="gh-kicker" data-edit="about.githubKicker">GITHUB ACTIVITY</span>
                                         <p class="gh-total"><strong id="ghTotal">11</strong><span id="ghTotalLabel">contributions this month</span></p>
                                     </div>
                                     <div class="gh-head-actions">
-                                        <a class="gh-action gh-profile" href="https://github.com/Kamaln-codr" target="_blank" rel="me noopener noreferrer">PROFILE ↗</a>
+                                        <a class="gh-action gh-profile" href="https://github.com/Kamaln-codr" target="_blank" rel="me noopener noreferrer" data-edit="about.githubProfileLabel">PROFILE ↗</a>
                                         <button class="gh-action gh-mode" id="ghMode" type="button" aria-label="GRAPH: switch to line graph view" title="Switch to line graph view">GRAPH</button>
                                     </div>
                                 </div>
@@ -207,7 +210,7 @@
                     </div>
 
                     <div class="about-copy">
-                        <p class="lead">I'm Kamalnayan Thakur, a Python developer based in India. I build tools that remove repetitive work and turn raw data into something useful. Clear scope, readable code, and software that still works after the demo. My current work is heavy on Pandas and Matplotlib, and I'm extending it into AI and machine learning.</p>
+                        <p class="lead" data-edit="about.lead">I'm Kamalnayan Thakur, a Python developer based in India. I build tools that remove repetitive work and turn raw data into something useful. Clear scope, readable code, and software that still works after the demo. My current work is heavy on Pandas and Matplotlib, and I'm extending it into AI and machine learning.</p>
 
                         <div class="facts">
                             <div class="fact"><span>PRIMARY</span><strong>Python</strong></div>
@@ -229,8 +232,8 @@
         <section class="section skills" id="skills">
             <div class="wrap">
                 <div class="section-head reveal">
-                    <span class="kicker">/ 02 · SKILLS</span>
-                    <h2 class="section-title">WHAT'S IN<br>THE <span class="hl">TOOLKIT.</span></h2>
+                    <span class="kicker" data-edit="skills.kicker">/ 02 · SKILLS</span>
+                    <h2 class="section-title" data-edit="skills.title">WHAT'S IN<br>THE <span class="hl">TOOLKIT.</span></h2>
                 </div>
 
                 <div class="skills-grid">
@@ -255,8 +258,8 @@
         <section class="section projects" id="projects">
             <div class="wrap">
                 <div class="section-head reveal">
-                    <span class="kicker">/ 03 · PROJECTS</span>
-                    <h2 class="section-title">STUFF I'VE<br><span class="hl">SHIPPED.</span></h2>
+                    <span class="kicker" data-edit="projects.homeKicker">/ 03 · PROJECTS</span>
+                    <h2 class="section-title" data-edit="projects.homeTitle">STUFF I'VE<br><span class="hl">SHIPPED.</span></h2>
                 </div>
 
                 <article class="featured reveal">
@@ -325,7 +328,7 @@
                 </div>
 
                 <div class="projects-cta reveal">
-                    <a class="btn btn-blue btn-big" href="projects.html">Open the Projects Page ↗</a>
+                    <a class="btn btn-blue btn-big" href="projects.html" data-edit="projects.homeCtaLabel">Open the Projects Page ↗</a>
                 </div>
             </div>
         </section>
@@ -334,10 +337,10 @@
         <section class="section what" id="what-i-do">
             <div class="wrap">
                 <div class="section-head reveal">
-                    <span class="kicker">/ 04 · WHAT I DO</span>
-                    <h2 class="section-title">THREE WAYS<br>I USE <span class="hl">PYTHON.</span></h2>
+                    <span class="kicker" data-edit="what.kicker">/ 04 · WHAT I DO</span>
+                    <h2 class="section-title" data-edit="what.title">THREE WAYS<br>I USE <span class="hl">PYTHON.</span></h2>
                 </div>
-                <p class="what-lede reveal">Most of my work lands in one of three buckets. The goal is always the same: less manual work, clearer data, fewer surprises.</p>
+                <p class="what-lede reveal" data-edit="what.lede">Most of my work lands in one of three buckets. The goal is always the same: less manual work, clearer data, fewer surprises.</p>
 
                 <div class="what-grid">
                     <article class="what-card reveal">
@@ -363,9 +366,9 @@
         <section class="section contact" id="contact">
             <div class="wrap contact-wrap">
                 <div class="contact-copy reveal">
-                    <span class="kicker">/ 05 · CONTACT</span>
-                    <h2 class="section-title">WANNA KNOW MORE<br><span class="hl-pink">ABOUT ME?</span></h2>
-                    <p>Find me here:</p>
+                    <span class="kicker" data-edit="contact.kicker">/ 05 · CONTACT</span>
+                    <h2 class="section-title" data-edit="contact.title">WANNA KNOW MORE<br><span class="hl-pink">ABOUT ME?</span></h2>
+                    <p data-edit="contact.lead">Find me here:</p>
                     <div class="contact-actions">
                         <a class="btn btn-cream btn-big" href="https://github.com/Kamaln-codr" target="_blank" rel="me noopener noreferrer">GitHub ↗</a>
                         <a class="btn btn-pink btn-big" href="https://www.linkedin.com/in/kamalnayan-thakur" target="_blank" rel="me noopener noreferrer">LinkedIn ↗</a>
@@ -381,20 +384,20 @@
         <div class="wrap footer-grid">
             <div class="footer-brand">
                 <span class="avatar-box"><canvas class="avatar-canvas" width="128" height="128" aria-hidden="true"></canvas></span>
-                <span>KAMALNAYAN<br><em>THAKUR</em></span>
+                <span><span data-edit="nav.brandTop">KAMALNAYAN</span><br><em data-edit="nav.brandBottom">THAKUR</em></span>
             </div>
             <nav class="footer-links" aria-label="Footer">
-                <a href="#home">Home</a>
-                <a href="#about">About</a>
-                <a href="#skills">Skills</a>
-                <a href="#contact">Contact</a>
-                <a href="projects.html">Projects</a>
+                <a href="#home" data-edit="nav.home">Home</a>
+                <a href="#about" data-edit="nav.about">About</a>
+                <a href="#skills" data-edit="nav.skills">Skills</a>
+                <a href="#contact" data-edit="nav.contact">Contact</a>
+                <a href="projects.html" data-edit="nav.projects">Projects</a>
 
             </nav>
             <div class="footer-meta">
-                <span>© 2026 KAMALNAYAN THAKUR</span>
-                <span>BUILT WITH PIXELS &amp; CSS,JS,HTML</span>
-                <a href="#home">BACK TO TOP ↑</a>
+                <span data-edit="footer.copyright">© 2026 KAMALNAYAN THAKUR</span>
+                <span data-edit="footer.taglineHome">BUILT WITH PIXELS &amp; CSS,JS,HTML</span>
+                <a href="#home" data-edit="footer.backTop">BACK TO TOP ↑</a>
             </div>
         </div>
     </footer>
@@ -402,7 +405,7 @@
     <div class="tour-layer" id="tourLayer" hidden>
         <div class="tour-cursor" id="tourCursor" aria-hidden="true">
             <svg viewBox="0 0 24 28" shape-rendering="crispEdges">
-                <path d="M2 2 L2 22 L8 17 L12 26 L17 24 L13 15 L21 15 Z" fill="#f7edf0" stroke="#22031f" stroke-width="2" stroke-linejoin="miter"/>
+                <path class="tour-cursor-path" d="M2 2 L2 22 L8 17 L12 26 L17 24 L13 15 L21 15 Z" stroke-width="2" stroke-linejoin="miter"/>
             </svg>
         </div>
         <div class="tour-bubble" id="tourBubble" role="dialog" aria-modal="false" aria-live="polite">
