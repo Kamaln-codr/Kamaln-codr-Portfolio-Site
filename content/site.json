@@ -15,7 +15,7 @@
     "projectsOgDescription": "Python tools, CLI apps and data experiments built by Kamalnayan Thakur."
   },
   "site": {
-    "offline": true,
+    "offline": false,
     "offlineTitle": "BACK SOON",
     "offlineMessage": "This site is temporarily unavailable while I update it.\nPlease check back shortly."
   },
