@@ -70,6 +70,140 @@ body {
 
 body.menu-open { overflow: hidden; }
 
+/* ---------------- Pixel sky ---------------- */
+/* A fixed backdrop shared by every page. Light mode keeps pixel clouds in
+   view. Dark mode swaps them for twinkling pixel stars with a stepped swipe:
+   both layers slide together like a two-panel strip, one leaving as the other
+   arrives. The layers are clipped so the off-screen set can never peek in. */
+.pixel-sky {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+main,
+.footer {
+    position: relative;
+    z-index: 1;
+}
+.sky-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+.sky-clouds,
+.sky-stars {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    transition: transform .85s steps(9, end);
+    will-change: transform;
+    backface-visibility: hidden;
+}
+.sky-clouds { transform: translate3d(0, 0, 0); }
+.sky-stars { transform: translate3d(-100%, 0, 0); }
+:root[data-theme="dark"] .sky-clouds { transform: translate3d(100%, 0, 0); }
+:root[data-theme="dark"] .sky-stars { transform: translate3d(0, 0, 0); }
+
+.sky-cloud {
+    position: absolute;
+    display: block;
+    --sky-cloud-orange: color-mix(in srgb, var(--orange) 68%, var(--pink));
+    --sky-cloud-fill: #f9d2c6;
+    --sky-cloud-fill: color-mix(in srgb, var(--sky-cloud-orange) 20%, var(--cream));
+    --sky-cloud-shade: #fab9a1;
+    --sky-cloud-shade: color-mix(in srgb, var(--sky-cloud-orange) 38%, var(--cream));
+    --sky-cloud-edge: #a17e83;
+    --sky-cloud-edge: color-mix(in srgb, var(--ink) 42%, var(--sky-cloud-fill));
+    animation: skyCloudFloat 7s steps(2, end) infinite alternate;
+}
+.sky-cloud svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    shape-rendering: crispEdges;
+}
+.cloud-1 { left: 4%; top: 15%; width: clamp(104px, 11vw, 172px); animation-delay: -1.2s; }
+.cloud-2 { left: 77%; top: 10%; width: clamp(74px, 8vw, 124px); animation-delay: -4.1s; opacity: .9; }
+.cloud-3 { left: 1%; top: 44%; width: clamp(116px, 13vw, 198px); animation-delay: -2.6s; opacity: .84; }
+.cloud-4 { left: 68%; top: 39%; width: clamp(100px, 12vw, 180px); animation-delay: -5.4s; }
+.cloud-5 { left: 13%; top: 68%; width: clamp(82px, 9vw, 140px); animation-delay: -.4s; opacity: .92; }
+.cloud-6 { left: 82%; top: 73%; width: clamp(86px, 10vw, 152px); animation-delay: -3.3s; opacity: .82; }
+
+.sky-star {
+    position: absolute;
+    display: block;
+    width: var(--size, 16px);
+    height: var(--size, 16px);
+    color: var(--ink);
+    opacity: .9;
+    transform-origin: 50% 50%;
+    animation: skyTwinkle var(--dur, 3.2s) steps(4, end) var(--delay, 0s) infinite;
+}
+.sky-star svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    shape-rendering: crispEdges;
+}
+.sky-star--spark { animation-name: skySparkle; }
+.sky-star--cross { animation-name: skyCross; }
+.sky-star--burst { animation-name: skyBurst; }
+.sky-star--dot { animation-name: skyBlink; }
+.sky-star--x { animation-name: skyX; }
+.star-yellow { color: var(--pink); }
+.star-mint { color: var(--mint); }
+.star-red { color: var(--blue); }
+.star-cream { color: var(--ink); }
+
+@keyframes skyCloudFloat {
+    from { transform: translateY(0); }
+    to { transform: translateY(-7px); }
+}
+@keyframes skyTwinkle {
+    0%, 100% { opacity: .2; transform: scale(.5); }
+    45% { opacity: 1; transform: scale(1); }
+    60% { opacity: .75; transform: scale(.75); }
+}
+@keyframes skySparkle {
+    0%, 100% { opacity: .2; transform: scale(.5); }
+    35% { opacity: 1; transform: scale(1); }
+    50% { opacity: .8; transform: scale(.75); }
+    65% { opacity: 1; transform: scale(1); }
+}
+@keyframes skyCross {
+    0%, 100% { opacity: .2; transform: scale(.6); }
+    42%, 58% { opacity: 1; transform: scale(1); }
+}
+@keyframes skyBurst {
+    0%, 100% { opacity: .18; transform: scale(.5); }
+    28% { opacity: 1; transform: scale(1); }
+    42% { opacity: .7; transform: scale(.75); }
+    58% { opacity: 1; transform: scale(1); }
+}
+@keyframes skyBlink {
+    0%, 100% { opacity: .15; }
+    45%, 55% { opacity: 1; }
+}
+@keyframes skyX {
+    0%, 100% { opacity: .2; transform: scale(.55); }
+    45% { opacity: 1; transform: scale(1); }
+    55% { opacity: .85; transform: scale(.8); }
+}
+
+@media (max-width: 760px) {
+    .cloud-2, .cloud-4, .cloud-6 { display: none; }
+    .cloud-1 { left: 3%; top: 13%; width: 106px; opacity: .9; }
+    .cloud-3 { left: 1%; top: 41%; width: 126px; opacity: .8; }
+    .cloud-5 { left: auto; right: 3%; top: 67%; width: 96px; opacity: .85; }
+    .sky-star--sm-hide { display: none; }
+}
+
 img, svg, canvas { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 ul { list-style: none; }
@@ -1778,6 +1912,9 @@ body.tour-on { cursor: default; }
         transition-duration: .001ms !important;
     }
     .marquee-track { animation: none; }
+    .pixel-sky .sky-cloud,
+    .pixel-sky .sky-star { animation: none; }
+    .pixel-sky .sky-star { opacity: .9; }
     .js .reveal { opacity: 1; transform: none; }
 }
 
