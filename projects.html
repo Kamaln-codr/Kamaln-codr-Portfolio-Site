@@ -96,6 +96,27 @@
     <div class="pixel-sky" aria-hidden="true">
         <svg class="sky-defs" width="0" height="0" focusable="false">
             <defs>
+                <symbol id="sky-bird-up" viewBox="0 0 28 20">
+                    <g fill="currentColor">
+                        <rect x="6" y="0" width="2" height="2"/>
+                        <rect x="6" y="2" width="4" height="2"/>
+                        <rect x="8" y="4" width="4" height="2"/>
+                        <rect x="10" y="6" width="6" height="2"/>
+                        <rect x="2" y="8" width="2" height="2"/><rect x="10" y="8" width="12" height="2"/>
+                        <rect x="0" y="10" width="26" height="2"/>
+                        <rect x="8" y="12" width="12" height="2"/>
+                    </g>
+                </symbol>
+                <symbol id="sky-bird-down" viewBox="0 0 28 20">
+                    <g fill="currentColor">
+                        <rect x="2" y="8" width="2" height="2"/><rect x="16" y="8" width="6" height="2"/>
+                        <rect x="0" y="10" width="26" height="2"/>
+                        <rect x="8" y="12" width="12" height="2"/>
+                        <rect x="8" y="14" width="6" height="2"/>
+                        <rect x="6" y="16" width="4" height="2"/>
+                        <rect x="4" y="18" width="4" height="2"/>
+                    </g>
+                </symbol>
                 <symbol id="sky-star-spark" viewBox="0 0 16 16">
                     <g fill="currentColor">
                         <rect x="6" y="0" width="4" height="4"/><rect x="6" y="12" width="4" height="4"/>
@@ -129,6 +150,14 @@
                 </symbol>
             </defs>
         </svg>
+
+        <div class="sky-birds">
+            <span class="sky-bird bird-1"><svg class="wing-up" viewBox="0 0 28 20"><use href="#sky-bird-up"></use></svg><svg class="wing-down" viewBox="0 0 28 20"><use href="#sky-bird-down"></use></svg></span>
+            <span class="sky-bird bird-2"><svg class="wing-up" viewBox="0 0 28 20"><use href="#sky-bird-up"></use></svg><svg class="wing-down" viewBox="0 0 28 20"><use href="#sky-bird-down"></use></svg></span>
+            <span class="sky-bird bird-3"><svg class="wing-up" viewBox="0 0 28 20"><use href="#sky-bird-up"></use></svg><svg class="wing-down" viewBox="0 0 28 20"><use href="#sky-bird-down"></use></svg></span>
+            <span class="sky-bird bird-4"><svg class="wing-up" viewBox="0 0 28 20"><use href="#sky-bird-up"></use></svg><svg class="wing-down" viewBox="0 0 28 20"><use href="#sky-bird-down"></use></svg></span>
+            <span class="sky-bird bird-5"><svg class="wing-up" viewBox="0 0 28 20"><use href="#sky-bird-up"></use></svg><svg class="wing-down" viewBox="0 0 28 20"><use href="#sky-bird-down"></use></svg></span>
+        </div>
 
         <div class="sky-stars">
             <span class="sky-star sky-star--spark star-yellow" style="left:6%; top:12%; --size:24px; --dur:3.4s; --delay:-.4s"><svg viewBox="0 0 16 16"><use href="#sky-star-spark"></use></svg></span>

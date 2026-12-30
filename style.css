@@ -71,10 +71,9 @@ body {
 body.menu-open { overflow: hidden; }
 
 /* ---------------- Pixel sky ---------------- */
-/* A fixed backdrop shared by every page. Light mode stays clear; dark mode
-   slides in twinkling pixel stars. The slide is a single composited transform
-   with an ease-out curve so it stays smooth, and the layer is clipped so the
-   off-screen stars can never peek in. */
+/* A fixed backdrop shared by every page. Light mode has a few pixel birds
+   gliding across the sky; dark mode slides in twinkling pixel stars. Both
+   layers are clipped and use composited transforms so motion stays smooth. */
 .pixel-sky {
     position: fixed;
     inset: 0;
@@ -95,6 +94,49 @@ main,
     height: 0;
     overflow: hidden;
 }
+.sky-birds {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 1;
+    transition: opacity .55s ease;
+    will-change: opacity;
+    backface-visibility: hidden;
+    contain: strict;
+}
+:root[data-theme="dark"] .sky-birds { opacity: 0; }
+
+.sky-bird {
+    position: absolute;
+    left: 0;
+    top: var(--top, 15%);
+    width: var(--size, 28px);
+    aspect-ratio: 28 / 20;
+    color: var(--ink);
+    opacity: var(--opacity, .5);
+    animation: skyBirdFly var(--dur, 40s) linear var(--delay, 0s) infinite;
+    will-change: transform;
+}
+.sky-bird svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    shape-rendering: crispEdges;
+}
+.sky-bird .wing-up {
+    animation: skyBirdWingUp var(--flap, .48s) steps(1, end) var(--fdelay, 0s) infinite;
+}
+.sky-bird .wing-down {
+    opacity: 0;
+    animation: skyBirdWingDown var(--flap, .48s) steps(1, end) var(--fdelay, 0s) infinite;
+}
+.bird-1 { --top: 14%; --size: clamp(24px, 2.8vw, 38px); --dur: 38s; --delay: -6s; --flap: .46s; --fdelay: -.1s; --opacity: .55; --from-y: 8px; --to-y: -14px; --still-x: 16vw; }
+.bird-2 { --top: 9%; --size: clamp(16px, 1.8vw, 24px); --dur: 47s; --delay: -23s; --flap: .4s; --fdelay: -.25s; --opacity: .45; --from-y: -10px; --to-y: 10px; --still-x: 62vw; }
+.bird-3 { --top: 24%; --size: clamp(20px, 2.2vw, 30px); --dur: 42s; --delay: -32s; --flap: .54s; --fdelay: -.35s; --opacity: .4; --from-y: 6px; --to-y: -8px; --still-x: 82vw; }
+.bird-4 { --top: 33%; --size: clamp(14px, 1.6vw, 22px); --dur: 53s; --delay: -13s; --flap: .36s; --fdelay: -.18s; --opacity: .35; --from-y: -8px; --to-y: 12px; --still-x: 42vw; }
+.bird-5 { --top: 19%; --size: clamp(18px, 2vw, 26px); --dur: 44s; --delay: -39s; --flap: .5s; --fdelay: -.4s; --opacity: .32; --from-y: 4px; --to-y: -10px; --still-x: 6vw; }
+
 .sky-stars {
     position: absolute;
     inset: 0;
@@ -138,6 +180,18 @@ main,
 .star-red { color: var(--blue); }
 .star-cream { color: var(--ink); }
 
+@keyframes skyBirdFly {
+    from { transform: translate3d(-12vw, var(--from-y, 0), 0); }
+    to { transform: translate3d(112vw, var(--to-y, 0), 0); }
+}
+@keyframes skyBirdWingUp {
+    0%, 49.9% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+}
+@keyframes skyBirdWingDown {
+    0%, 49.9% { opacity: 0; }
+    50%, 100% { opacity: 1; }
+}
 @keyframes skyTwinkle {
     0%, 100% { opacity: .2; transform: scale(.5); }
     45% { opacity: 1; transform: scale(1); }
@@ -170,6 +224,7 @@ main,
 }
 
 @media (max-width: 760px) {
+    .bird-2, .bird-4, .bird-5 { display: none; }
     .sky-star--sm-hide { display: none; }
 }
 
@@ -1882,6 +1937,9 @@ body.tour-on { cursor: default; }
     }
     .marquee-track { animation: none; }
     .pixel-sky .sky-star { animation: none; opacity: .9; }
+    .pixel-sky .sky-bird { animation: none; transform: translate3d(var(--still-x, 20vw), 0, 0); }
+    .pixel-sky .sky-bird .wing-up,
+    .pixel-sky .sky-bird .wing-down { animation: none; }
     .js .reveal { opacity: 1; transform: none; }
 }
 
