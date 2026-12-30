@@ -400,22 +400,24 @@ section { scroll-margin-top: 96px; }
 .theme-icon {
     grid-area: 1 / 1;
     display: block;
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     shape-rendering: crispEdges;
     transition: opacity .42s ease, transform .58s cubic-bezier(.22, .61, .36, 1);
     will-change: transform, opacity;
 }
 .theme-icon--moon {
-    color: var(--ink);
     opacity: 1;
     transform: rotate(0deg) scale(1);
+    filter: drop-shadow(0 0 2px rgb(186 125 255 / .8)) drop-shadow(0 0 5px rgb(166 92 255 / .45));
+    animation: themeMoonGlow 2.6s ease-in-out infinite;
 }
 .theme-icon--sun {
-    color: var(--yellow);
     opacity: 0;
     transform: rotate(-90deg) scale(.35);
+    filter: drop-shadow(0 0 2px rgb(255 138 0 / .5));
 }
+.moon-glint { animation: themeMoonGlint 2.2s ease-in-out infinite; }
 :root[data-theme="dark"] .theme-switch-knob { transform: translate3d(var(--switch-slide, 30px), 0, 0); }
 :root[data-theme="dark"] .theme-icon--moon {
     opacity: 0;
@@ -424,6 +426,14 @@ section { scroll-margin-top: 96px; }
 :root[data-theme="dark"] .theme-icon--sun {
     opacity: 1;
     transform: rotate(0deg) scale(1);
+}
+@keyframes themeMoonGlow {
+    0%, 100% { filter: drop-shadow(0 0 2px rgb(186 125 255 / .8)) drop-shadow(0 0 5px rgb(166 92 255 / .45)); }
+    50% { filter: drop-shadow(0 0 3px rgb(224 192 255 / .95)) drop-shadow(0 0 8px rgb(166 92 255 / .65)); }
+}
+@keyframes themeMoonGlint {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .55; }
 }
 .theme-switch-input:focus-visible + .theme-switch-track { outline: 3px dashed var(--blue); outline-offset: 3px; }
 
